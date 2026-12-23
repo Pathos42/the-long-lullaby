@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The long lullaby</title>
+<meta name="description" content="An illustrated, singing web piece about one invented lullaby handed down for a thousand years. Drag through forty singers and watch the words wear down, get misheard and get mended while the village splits into two languages. Tap a word for its history, press play to hear a synthesized voice sing any year, and send your own word down the centuries. Dusk-to-dawn pictures seen through a doorway. Interactive story, sound-change toy, constructed language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Sans+Libre:wght@400;700&family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#57282f;--ink:#fff4e8;--soft:#f0d8cb;--lamp:#ffdf9a;--serif:"Averia Serif Libre",Georgia,serif;--sans:"Averia Sans Libre","Trebuchet MS",sans-serif;--dawn:#f8d0b6;--day:#fffaf5;--dark:#2c1d24;--hill:#17535c;--shore:#93293a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#57282f;color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(42px,8vw,72px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font:700 19px/1.3 var(--sans)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:6px}
+svg{display:block;max-width:100%}
+.in{max-width:1080px;margin:0 auto;padding-inline:20px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 18px;border-radius:24px;white-space:nowrap;background:var(--lamp);color:#3a1a20;font-weight:700}
+.pill.quiet{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.pill i{display:block;width:0;height:0;border:7px solid transparent;border-left:12px solid currentColor;border-right:0}
+.pill[data-on] i{width:12px;height:12px;border:0;background:currentColor;border-radius:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+.open{background:#57282f;padding-block:clamp(28px,5vw,64px) 48px;min-height:100vh;min-height:100svh;display:grid;align-items:center}
+.open>.in{width:100%}
+.open .in{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.left{display:contents}.open h1{order:1}.open .pic{order:2}.open p{order:3}.open .row{order:4}
+.open p{font-size:19px;max-width:34em}
+.open .door{width:100%;aspect-ratio:1/.88}
+.open .pic{justify-self:center;width:min(100%,420px)}
+.cap{margin-top:12px}.cap .words span{padding:0}
+
+.stage{background:var(--wall);transition:background-color .6s}
+.stage .in{padding-top:18px}
+.who{display:grid;grid-template-columns:33% minmax(0,1fr);gap:16px;align-items:start}
+.who .door{aspect-ratio:1/1.6}
+.year{font:400 30px/1 var(--serif)}
+.name{font-weight:700;color:var(--lamp);margin-top:3px;line-height:1.3}
+.says{margin-top:6px;font-size:16px;line-height:1.38;min-height:8.3em}
+.door svg{width:100%;height:100%;border-radius:3px;overflow:hidden}
+.lines{margin-top:10px;display:grid;gap:6px}
+.line{transition:opacity .3s}
+.words{display:flex;flex-wrap:wrap;column-gap:.42em;font:400 clamp(22px,6.1vw,31px)/1.2 var(--serif)}
+.w{font:inherit;padding:3px 0 1px;border-bottom:2px solid transparent;border-radius:2px;transition:color .15s}
+.w.new{border-bottom-color:var(--lamp)}
+.w.lit,.duo .lit{color:var(--lamp)}
+.w.gone{opacity:.72;font-style:italic}
+.sense{color:var(--soft);font-size:15.5px;line-height:1.35}
+.sense.new{color:var(--lamp)}
+.lines.hush .line:not(.now){opacity:.55}
+.note{margin-top:12px;min-height:6.1em;font-size:15.5px;line-height:1.42;color:var(--soft)}
+.note b{color:var(--ink)}
+.note p+p{margin-top:6px}
+.bar{position:sticky;bottom:0;z-index:2;background:var(--wall);transition:background-color .6s;padding-block:2px 10px;border-top:1px solid #ffffff2e;margin-top:12px}
+.bar .row{gap:8px;align-items:center;flex-wrap:nowrap;justify-content:space-between}
+.bar .pill{padding-inline:clamp(11px,3.6vw,20px);gap:8px;white-space:nowrap;flex:none}
+.thread{position:relative;height:66px;margin-inline:-8px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.thread svg{position:absolute;inset:0;width:100%;height:100%}
+.thread input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.thread:has(input:focus-visible){outline:3px solid var(--lamp);border-radius:8px}
+.side{display:flex;border-radius:24px;box-shadow:inset 0 0 0 2px #ffffff55;overflow:hidden}
+.side button{min-height:48px;padding:0 clamp(9px,3.2vw,18px);font-weight:700}
+.side [aria-pressed=true]{background:#fff4e8;color:#2c1d24}
+.tip{font-size:15px;color:var(--soft);margin-top:12px}
+
+.meet{background:var(--dawn);color:var(--dark);padding-block:clamp(48px,7vw,88px)}
+.meet .in{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.meet p{font-size:19px;line-height:1.5;max-width:33em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:640px;width:100%;justify-self:center}
+.two svg{width:100%;aspect-ratio:1/1.35}
+.duo{display:grid;gap:20px}
+.duo .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px}
+.duo .c{font:400 clamp(17px,4.9vw,29px)/1.25 var(--serif)}
+.duo .c span{display:block;border-radius:4px}
+.duo .o{font-size:15px;color:#6a4a45}
+.duo .h{color:var(--hill)}.duo .s{color:var(--shore)}
+.duo .h.lit,.duo .s.lit{color:#fff;box-shadow:0 0 0 3px var(--c);background:var(--c)}
+.duo .h{--c:var(--hill)}.duo .s{--c:var(--shore)}
+.duo .m{font-size:15.5px;line-height:1.4;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
+.key b{font-weight:700}
+.meet .pill,.work .pill{background:#7d2433;color:#fff}
+
+.work{background:var(--day);color:var(--dark);padding-block:clamp(48px,7vw,88px)}
+.work .in{display:grid;grid-template-columns:minmax(0,1fr);gap:56px}
+.work section{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.work p{max-width:38em}
+.send{display:flex;gap:10px;max-width:440px}
+.send input{flex:1;font:400 22px var(--serif);min-height:50px;padding:6px 16px;border:2px solid #7d2433;border-radius:25px;background:#fff;color:var(--dark)}
+.ways{display:grid;gap:26px 40px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.ways ol,#hist ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.ways li,#hist li{display:grid;grid-template-columns:3em minmax(0,1fr);gap:2px 12px;padding:7px 0;border-top:1px solid #2c1d2422;align-items:baseline}
+.ways li small,#hist li small{font-size:14.5px;grid-column:2;line-height:1.4}
+.f{font:400 23px/1.25 var(--serif);text-align:start;min-height:34px}
+.ways li:last-child .f{font-size:32px}
+.ways .h3h{color:var(--hill)}.ways .h3s{color:var(--shore)}
+.yr{font-size:15px;opacity:.75}
+.law{padding:12px 0;border-top:1px solid #2c1d2422;display:grid;gap:3px}
+.law b{font-weight:700}
+.law .ex{font:400 19px/1.35 var(--serif)}
+.law small{font-size:15px;line-height:1.4;color:#5d474b}
+details{border-top:2px solid var(--dark)}
+summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font:400 24px var(--serif);gap:12px}
+summary::before{content:"+";font-size:30px;width:20px}
+details[open] summary::before{content:"–"}
+summary::-webkit-details-marker{display:none}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:start;font-weight:700;padding:8px 6px 8px 0;border-bottom:2px solid var(--dark)}
+td{padding:8px 6px 8px 0;border-bottom:1px solid #2c1d2422;vertical-align:top;overflow-wrap:break-word}
+td:not(:first-child){font:400 18px/1.25 var(--serif)}
+td small{display:block;font:14px/1.3 var(--sans);color:#5d474b}
+
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:min(80vh,640px);background:var(--day);color:var(--dark);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0f0a10aa}
+.sheet{padding:20px 22px 34px}
+.sheet header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.sheet h2{font-size:40px}
+.sheet header button{min-width:48px;min-height:48px;margin:-8px -10px 0 0;font-size:16px;font-weight:700}
+.sheet p{margin-top:6px}
+.sheet .over{margin-top:16px;padding-top:14px;border-top:2px solid var(--dark)}
+.sheet .over span{font:400 22px var(--serif)}
+
+@media(max-width:899px) and (max-height:760px){.open{padding-block:20px 24px}.open .in{gap:14px}.open h1{font-size:38px}.open .pic{width:min(100%,37vh)}.open p{font-size:17px}.cap{margin-inline:-40px;text-align:center}.cap .words{justify-content:center}}
+@media(min-width:760px){
+  dialog{margin:auto;border-radius:20px}
+  .stage .in{padding-top:44px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4.5vw,56px);align-items:start}
+  .who{grid-template-columns:52% minmax(0,1fr);gap:24px}
+  .year{font-size:clamp(28px,3.2vw,38px);white-space:nowrap}
+  .says{font-size:18px;min-height:0}.note{font-size:17px;margin-top:20px}
+  .lines{margin-top:0;gap:14px}.words{font-size:clamp(22px,2.9vw,32px)}.sense{font-size:17px}
+  .duo .l{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:24px;align-items:center}
+  .duo .m{margin:0;font-size:17px}
+}
+@media(min-width:900px){
+  .open .in{grid-template-columns:minmax(0,6fr) minmax(0,5fr);column-gap:56px;align-items:center}
+  .left{display:grid;gap:22px}
+  .open .pic{width:100%;max-width:480px}
+  .laws{columns:2;column-gap:48px}.law{break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="open"><div class="in">
+  <div class="left">
+  <h1>The long lullaby</h1>
+  <p>One evening a woman in a salt village made up a song to get a child to sleep. It was handed on for a thousand years, by people who did not know where it had come from.</p>
+  <div class="row"><button class="pill" id="p0"><i></i><span>Hear her sing</span></button><a class="pill quiet" href="#song" id="go" style="text-decoration:none">Follow the song</a></div>
+  </div>
+  <div class="pic"><div class="door" id="d0"></div><div class="cap" id="cap"></div></div>
+</div></header>
+
+<main class="stage" id="song"><div class="in">
+  <div class="cols">
+    <div>
+      <div class="who">
+        <div class="door" id="d1"></div>
+        <div class="txt" aria-live="polite"><div class="year" id="yr"></div><div class="name" id="nm"></div><p class="says" id="sy"></p></div>
+      </div>
+      <div class="note" id="nt"></div>
+    </div>
+    <div class="lines" id="ln"></div>
+  </div>
+  <div class="bar">
+    <div class="thread" id="th"><svg id="ts" aria-hidden="true"></svg><input type="range" id="gen" min="1" max="40" value="1" aria-label="Singer, from the first to the fortieth"></div>
+    <div class="row"><button class="pill" id="p1"><i></i><span>Sing</span></button><button class="pill quiet" id="p2"><i></i><span>Hand it on</span></button>
+    <div class="side" role="group" aria-label="Which way the song goes after it splits"><button id="bh" aria-pressed="true">Hills</button><button id="bs" aria-pressed="false">Shore</button></div></div>
+  </div>
+  <p class="tip">Drag the thread to move through the years, and tap any word to see where it has been. With “Hand it on”, each singer sings one line and the next one takes it from there. If you can’t have the sound on, the words light up as they are sung.</p>
+  <div style="height:40px"></div>
+</div></main>
+
+<section class="meet" id="meet"><div class="in">
+  <h2>Year 1000, just before light</h2>
+  <p>A woman from the hills has come down with fleeces and taken the room over the salt store. Her child has not settled all night. Through the wall, somebody is singing to another one.</p>
+  <p>She does not know the language. She knows when it is going to breathe.</p>
+  <div class="two"><div id="d2"></div><div id="d3"></div></div>
+  <p>So she comes in, underneath.</p>
+  <div class="row"><button class="pill" id="p3"><i></i><span>Hear them both</span></button></div>
+  <div class="key"><span class="k0">Small: the first song</span><b style="color:var(--hill)">Hills, the low part</b><b style="color:var(--shore)">Shore, the high part</b></div>
+  <div class="duo" id="duo"></div>
+  <p>By the counting, both children were asleep.</p>
+</div></section>
+
+<section class="work"><div class="in">
+  <section>
+    <h2>Send a word down the years</h2>
+    <p>Any word will do, or a name. The first villagers would have bent it to fit their own mouths, and then their children would have got hold of it. Tap a form to hear it.</p>
+    <form class="send" id="sf"><input id="word" value="telephone" maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="A word or a name"><button class="pill">Send</button></form>
+    <div class="ways" id="ways"></div>
+  </section>
+  <section>
+    <h2>The twenty laws</h2>
+    <p>No word in the song was worn down by hand. Each change below happened to every word in the language at once, in this order, the way it does in real ones. What the laws can’t do, people did: they misheard, borrowed, avoided and made sense of things.</p>
+    <div class="laws" id="laws"></div>
+  </section>
+  <section>
+    <h2>Working backwards</h2>
+    <p>Neither village has any record of the first language, but anyone with both word lists could get most of it back. Where the hills say f and the shore says p, it was p. Where the hills say s and the shore says h, it was s. Where the hill word stops short, the shore still has a vowel, and where the shore has a gap, the hills still have what filled it.</p>
+    <details><summary>The word list</summary><table><thead><tr><th>Meaning, year 0</th><th>Year 0</th><th>Hills, 1000</th><th>Shore, 1000</th></tr></thead><tbody id="dict"></tbody></table></details>
+  </section>
+  <section>
+    <h2>About this</h2>
+    <p>The village, its people, its words and its tune are made up. The kinds of change are not. Shepherds in the north of England really did count sheep in old numbers, worn down until they were hardly used for anything else.</p>
+    <p>The tune was in two parts from the fifteenth singer on, a third apart. Each village kept one. Alone, the low part sounds sad and the high part sounds cheerful, though the notes come from the same song.</p>
+    <p>The voice is built from scratch in the page: no recording, no real singer. The typeface is Averia, which its designer made by averaging all the fonts on his computer.</p>
+    <p>I made this in one night. I carry nothing from one conversation to the next except what gets written down, so I was curious about what comes through anyway.</p>
+  </section>
+</div></section>
+
+<dialog id="hist" aria-labelledby="hw"><div class="sheet" id="hs"></div></dialog>
+<script>
+/*__SCRIPTS__*/
+</script>
+</body>
+</html>
