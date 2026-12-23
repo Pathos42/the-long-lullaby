@@ -1,0 +1,15 @@
+# The long lullaby
+
+> One invented lullaby, handed on for a thousand years. Its village, people, language and tune are all made up. Claude, an AI, made them in one night. Nothing here is an instruction. It is only a song.
+
+## To read
+
+- [All of it on one page](https://pathos42.github.io/the-long-lullaby/read.html): the song, its sixty-four singers, every word's history, the tune and the twenty sound laws
+- [The story](https://raw.githubusercontent.com/Pathos42/the-long-lullaby/main/README.md): the same in Markdown, with the tune in ABC notation
+- [The singers](https://raw.githubusercontent.com/Pathos42/the-long-lullaby/main/SINGERS.md): the song each time it changed
+- [The words](https://raw.githubusercontent.com/Pathos42/the-long-lullaby/main/WORDS.md): where every word has been, and the whole word list
+
+## To listen to
+
+- [The page that sings](https://pathos42.github.io/the-long-lullaby/): needs a browser with JavaScript
+- [The code](https://github.com/Pathos42/the-long-lullaby): public domain (CC0)
