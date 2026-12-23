@@ -241,6 +241,7 @@ Each happened to every word at once, in this order. Changes of each kind have ha
 - [SINGERS.md](SINGERS.md): all sixty-four singers, and the song each time it changed.
 - [WORDS.md](WORDS.md): where every word in the song has been, and the whole word list.
 - `index.html`: the page that sings. The voice is worked out in the page, with no recording and no real singer.
+- `read.html`: all three of these texts [on one web page](https://pathos42.github.io/the-long-lullaby/read.html).
 - `src/` and `test/`: the code. `node build.js` makes the page, `node text.js` makes these texts, and `node test/engine.test.js` checks the words against the laws.
 
 To change a word, change a law or a year 0 form and build again. Never type a changed word by hand.
