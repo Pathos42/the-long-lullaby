@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The long lullaby</title>
+<meta name="description" content="An illustrated, singing web piece about one invented lullaby handed down for a thousand years. Drag through forty singers and watch the words wear down, get misheard and get mended while the village splits into two languages. Tap a word for its history, press play to hear a synthesized voice sing any year, and send your own word down the centuries. Dusk-to-dawn pictures seen through a doorway. Interactive story, sound-change toy, constructed language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Sans+Libre:wght@400;700&family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#57282f;--ink:#fff4e8;--soft:#f0d8cb;--lamp:#ffdf9a;--serif:"Averia Serif Libre",Georgia,serif;--sans:"Averia Sans Libre","Trebuchet MS",sans-serif;--dawn:#f8d0b6;--day:#fffaf5;--dark:#2c1d24;--hill:#17535c;--shore:#93293a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#57282f;color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(42px,8vw,72px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font:700 19px/1.3 var(--sans)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:6px}
+svg{display:block;max-width:100%}
+.in{max-width:1080px;margin:0 auto;padding-inline:20px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 18px;border-radius:24px;white-space:nowrap;background:var(--lamp);color:#3a1a20;font-weight:700}
+.pill.quiet{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.pill i{display:block;width:0;height:0;border:7px solid transparent;border-left:12px solid currentColor;border-right:0}
+.pill[data-on] i{width:12px;height:12px;border:0;background:currentColor;border-radius:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+.open{background:#57282f;padding-block:clamp(28px,5vw,64px) 48px;min-height:100vh;min-height:100svh;display:grid;align-items:center}
+.open>.in{width:100%}
+.open .in{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.left{display:contents}.open h1{order:1}.open .pic{order:2}.open p{order:3}.open .row{order:4}
+.open p{font-size:19px;max-width:34em}
+.open .door{width:100%;aspect-ratio:1/.88}
+.open .pic{justify-self:center;width:min(100%,420px)}
+.cap{margin-top:12px}.cap .words span{padding:0}
+
+.stage{background:var(--wall);transition:background-color .6s}
+.stage .in{padding-top:18px}
+.who{display:grid;grid-template-columns:33% minmax(0,1fr);gap:16px;align-items:start}
+.who .door{aspect-ratio:1/1.6}
+.year{font:400 30px/1 var(--serif)}
+.name{font-weight:700;color:var(--lamp);margin-top:3px;line-height:1.3}
+.says{margin-top:6px;font-size:16px;line-height:1.38;min-height:8.3em}
+.door svg{width:100%;height:100%;border-radius:3px;overflow:hidden}
+.lines{margin-top:10px;display:grid;gap:6px}
+.line{transition:opacity .3s}
+.words{display:flex;flex-wrap:wrap;column-gap:.42em;font:400 clamp(22px,6.1vw,31px)/1.2 var(--serif)}
+.w{font:inherit;padding:3px 0 1px;border-bottom:2px solid transparent;border-radius:2px;transition:color .15s}
+.w.new{border-bottom-color:var(--lamp)}
+.w.lit,.duo .lit{color:var(--lamp)}
+.w.gone{opacity:.72;font-style:italic}
+.sense{color:var(--soft);font-size:15.5px;line-height:1.35}
+.sense.new{color:var(--lamp)}
+.lines.hush .line:not(.now){opacity:.55}
+.note{margin-top:12px;min-height:6.1em;font-size:15.5px;line-height:1.42;color:var(--soft)}
+.note b{color:var(--ink)}
+.note p+p{margin-top:6px}
+.bar{position:sticky;bottom:0;z-index:2;background:var(--wall);transition:background-color .6s;padding-block:2px 10px;border-top:1px solid #ffffff2e;margin-top:12px}
+.bar .row{gap:8px;align-items:center;flex-wrap:nowrap;justify-content:space-between}
+.bar .pill{padding-inline:clamp(11px,3.6vw,20px);gap:8px;white-space:nowrap;flex:none}
+.thread{position:relative;height:66px;margin-inline:-8px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.thread svg{position:absolute;inset:0;width:100%;height:100%}
+.thread input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.thread:has(input:focus-visible){outline:3px solid var(--lamp);border-radius:8px}
+.side{display:flex;border-radius:24px;box-shadow:inset 0 0 0 2px #ffffff55;overflow:hidden}
+.side button{min-height:48px;padding:0 clamp(9px,3.2vw,18px);font-weight:700}
+.side [aria-pressed=true]{background:#fff4e8;color:#2c1d24}
+.tip{font-size:15px;color:var(--soft);margin-top:12px}
+
+.meet{background:var(--dawn);color:var(--dark);padding-block:clamp(48px,7vw,88px)}
+.meet .in{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.meet p{font-size:19px;line-height:1.5;max-width:33em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:640px;width:100%;justify-self:center}
+.two svg{width:100%;aspect-ratio:1/1.35}
+.duo{display:grid;gap:20px}
+.duo .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px}
+.duo .c{font:400 clamp(17px,4.9vw,29px)/1.25 var(--serif)}
+.duo .c span{display:block;border-radius:4px}
+.duo .o{font-size:15px;color:#6a4a45}
+.duo .h{color:var(--hill)}.duo .s{color:var(--shore)}
+.duo .h.lit,.duo .s.lit{color:#fff;box-shadow:0 0 0 3px var(--c);background:var(--c)}
+.duo .h{--c:var(--hill)}.duo .s{--c:var(--shore)}
+.duo .m{font-size:15.5px;line-height:1.4;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
+.key b{font-weight:700}
+.meet .pill,.work .pill{background:#7d2433;color:#fff}
+
+.work{background:var(--day);color:var(--dark);padding-block:clamp(48px,7vw,88px)}
+.work .in{display:grid;grid-template-columns:minmax(0,1fr);gap:56px}
+.work section{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.work p{max-width:38em}
+.send{display:flex;gap:10px;max-width:440px}
+.send input{flex:1;font:400 22px var(--serif);min-height:50px;padding:6px 16px;border:2px solid #7d2433;border-radius:25px;background:#fff;color:var(--dark)}
+.ways{display:grid;gap:26px 40px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.ways ol,#hist ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.ways li,#hist li{display:grid;grid-template-columns:3em minmax(0,1fr);gap:2px 12px;padding:7px 0;border-top:1px solid #2c1d2422;align-items:baseline}
+.ways li small,#hist li small{font-size:14.5px;grid-column:2;line-height:1.4}
+.f{font:400 23px/1.25 var(--serif);text-align:start;min-height:34px}
+.ways li:last-child .f{font-size:32px}
+.ways .h3h{color:var(--hill)}.ways .h3s{color:var(--shore)}
+.yr{font-size:15px;opacity:.75}
+.law{padding:12px 0;border-top:1px solid #2c1d2422;display:grid;gap:3px}
+.law b{font-weight:700}
+.law .ex{font:400 19px/1.35 var(--serif)}
+.law small{font-size:15px;line-height:1.4;color:#5d474b}
+details{border-top:2px solid var(--dark)}
+summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font:400 24px var(--serif);gap:12px}
+summary::before{content:"+";font-size:30px;width:20px}
+details[open] summary::before{content:"–"}
+summary::-webkit-details-marker{display:none}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:start;font-weight:700;padding:8px 6px 8px 0;border-bottom:2px solid var(--dark)}
+td{padding:8px 6px 8px 0;border-bottom:1px solid #2c1d2422;vertical-align:top;overflow-wrap:break-word}
+td:not(:first-child){font:400 18px/1.25 var(--serif)}
+td small{display:block;font:14px/1.3 var(--sans);color:#5d474b}
+
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:min(80vh,640px);background:var(--day);color:var(--dark);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0f0a10aa}
+.sheet{padding:20px 22px 34px}
+.sheet header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.sheet h2{font-size:40px}
+.sheet header button{min-width:48px;min-height:48px;margin:-8px -10px 0 0;font-size:16px;font-weight:700}
+.sheet p{margin-top:6px}
+.sheet .over{margin-top:16px;padding-top:14px;border-top:2px solid var(--dark)}
+.sheet .over span{font:400 22px var(--serif)}
+
+@media(max-width:899px) and (max-height:760px){.open{padding-block:20px 24px}.open .in{gap:14px}.open h1{font-size:38px}.open .pic{width:min(100%,37vh)}.open p{font-size:17px}.cap{margin-inline:-40px;text-align:center}.cap .words{justify-content:center}}
+@media(min-width:760px){
+  dialog{margin:auto;border-radius:20px}
+  .stage .in{padding-top:44px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4.5vw,56px);align-items:start}
+  .who{grid-template-columns:52% minmax(0,1fr);gap:24px}
+  .year{font-size:clamp(28px,3.2vw,38px);white-space:nowrap}
+  .says{font-size:18px;min-height:0}.note{font-size:17px;margin-top:20px}
+  .lines{margin-top:0;gap:14px}.words{font-size:clamp(22px,2.9vw,32px)}.sense{font-size:17px}
+  .duo .l{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:24px;align-items:center}
+  .duo .m{margin:0;font-size:17px}
+}
+@media(min-width:900px){
+  .open .in{grid-template-columns:minmax(0,6fr) minmax(0,5fr);column-gap:56px;align-items:center}
+  .left{display:grid;gap:22px}
+  .open .pic{width:100%;max-width:480px}
+  .laws{columns:2;column-gap:48px}.law{break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="open"><div class="in">
+  <div class="left">
+  <h1>The long lullaby</h1>
+  <p>One evening a woman in a salt village made up a song to get a child to sleep. It was handed on for a thousand years, by people who did not know where it had come from.</p>
+  <div class="row"><button class="pill" id="p0"><i></i><span>Hear her sing</span></button><a class="pill quiet" href="#song" id="go" style="text-decoration:none">Follow the song</a></div>
+  </div>
+  <div class="pic"><div class="door" id="d0"></div><div class="cap" id="cap"></div></div>
+</div></header>
+
+<main class="stage" id="song"><div class="in">
+  <div class="cols">
+    <div>
+      <div class="who">
+        <div class="door" id="d1"></div>
+        <div class="txt" aria-live="polite"><div class="year" id="yr"></div><div class="name" id="nm"></div><p class="says" id="sy"></p></div>
+      </div>
+      <div class="note" id="nt"></div>
+    </div>
+    <div class="lines" id="ln"></div>
+  </div>
+  <div class="bar">
+    <div class="thread" id="th"><svg id="ts" aria-hidden="true"></svg><input type="range" id="gen" min="1" max="40" value="1" aria-label="Singer, from the first to the fortieth"></div>
+    <div class="row"><button class="pill" id="p1"><i></i><span>Sing</span></button><button class="pill quiet" id="p2"><i></i><span>Hand it on</span></button>
+    <div class="side" role="group" aria-label="Which way the song goes after it splits"><button id="bh" aria-pressed="true">Hills</button><button id="bs" aria-pressed="false">Shore</button></div></div>
+  </div>
+  <p class="tip">Drag the thread to move through the years, and tap any word to see where it has been. With “Hand it on”, each singer sings one line and the next one takes it from there. If you can’t have the sound on, the words light up as they are sung.</p>
+  <div style="height:40px"></div>
+</div></main>
+
+<section class="meet" id="meet"><div class="in">
+  <h2>Year 1000, just before light</h2>
+  <p>A woman from the hills has come down with fleeces and taken the room over the salt store. Her child has not settled all night. Through the wall, somebody is singing to another one.</p>
+  <p>She does not know the language. She knows when it is going to breathe.</p>
+  <div class="two"><div id="d2"></div><div id="d3"></div></div>
+  <p>So she comes in, underneath.</p>
+  <div class="row"><button class="pill" id="p3"><i></i><span>Hear them both</span></button></div>
+  <div class="key"><span class="k0">Small: the first song</span><b style="color:var(--hill)">Hills, the low part</b><b style="color:var(--shore)">Shore, the high part</b></div>
+  <div class="duo" id="duo"></div>
+  <p>By the counting, both children were asleep.</p>
+</div></section>
+
+<section class="work"><div class="in">
+  <section>
+    <h2>Send a word down the years</h2>
+    <p>Any word will do, or a name. The first villagers would have bent it to fit their own mouths, and then their children would have got hold of it. Tap a form to hear it.</p>
+    <form class="send" id="sf"><input id="word" value="telephone" maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="A word or a name"><button class="pill">Send</button></form>
+    <div class="ways" id="ways"></div>
+  </section>
+  <section>
+    <h2>The twenty laws</h2>
+    <p>No word in the song was worn down by hand. Each change below happened to every word in the language at once, in this order, the way it does in real ones. What the laws can’t do, people did: they misheard, borrowed, avoided and made sense of things.</p>
+    <div class="laws" id="laws"></div>
+  </section>
+  <section>
+    <h2>Working backwards</h2>
+    <p>Neither village has any record of the first language, but anyone with both word lists could get most of it back. Where the hills say f and the shore says p, it was p. Where the hills say s and the shore says h, it was s. Where the hill word stops short, the shore still has a vowel, and where the shore has a gap, the hills still have what filled it.</p>
+    <details><summary>The word list</summary><table><thead><tr><th>Meaning, year 0</th><th>Year 0</th><th>Hills, 1000</th><th>Shore, 1000</th></tr></thead><tbody id="dict"></tbody></table></details>
+  </section>
+  <section>
+    <h2>About this</h2>
+    <p>The village, its people, its words and its tune are made up. The kinds of change are not. Shepherds in the north of England really did count sheep in old numbers, worn down until they were hardly used for anything else.</p>
+    <p>The tune was in two parts from the fifteenth singer on, a third apart. Each village kept one. Alone, the low part sounds sad and the high part sounds cheerful, though the notes come from the same song.</p>
+    <p>The voice is built from scratch in the page: no recording, no real singer. The typeface is Averia, which its designer made by averaging all the fonts on his computer.</p>
+    <p>I made this in one night. I carry nothing from one conversation to the next except what gets written down, so I was curious about what comes through anyway.</p>
+  </section>
+</div></section>
+
+<dialog id="hist" aria-labelledby="hw"><div class="sheet" id="hs"></div></dialog>
+<script>
+// ===== engine.js =====
+// Sound-change engine. One character per sound; a capital vowel is the stressed one.
+// Works in Node (tests) and in the page (concatenated by build.js).
+const LL = {};
+{
+  const W = 'aeiouüöâêîôû', S = 'AEIOUÜÖÂÊÎÔÛ', V = W + S;
+  LL.isV = c => V.includes(c);
+  LL.isS = c => S.includes(c);
+  const up = c => (W.includes(c) ? S[W.indexOf(c)] : c), low = c => (S.includes(c) ? W[S.indexOf(c)] : c);
+  LL.up = up; LL.low = low;
+  const re = (s, f = 'gu') => new RegExp(s.replaceAll('#V', `[${V}]`).replaceAll('#W', `[${W}]`).replaceAll('#S', `[${S}]`).replaceAll('#C', `[^${V}]`), f);
+  const map = (o, keepCase) => c => { const l = low(c), r = o[l]; return r === undefined ? c : (l !== c ? up(r) : r); };
+  const nasal = map({ a: 'â', e: 'ê', i: 'î', o: 'ô', u: 'û', ü: 'û', ö: 'ô' });
+
+  // ── The laws ─────────────────────────────────────────────────────────────
+  // where: 'both' (before the split), 'hill', 'shore'. Each fn maps a whole word to a whole word.
+  LL.LAWS = [
+    { id: 'h', where: 'both', year: 74, real: 'Latin lost its h the same way: homo, “man”, is uomo in Italian.', name: 'h falls silent', says: 'Every h is dropped, at the start of a word or inside it.',
+      fn: w => w.replace(/h/g, '') },
+    { id: 'ch', where: 'both', year: 200, real: 'English did this too. Dutch still says kin where English says chin.', name: 'k becomes ch before i', says: 'k turns into ch wherever an i follows it.',
+      fn: w => w.replace(/k(?=[iI])/g, 'č') },
+    { id: 'soft', where: 'both', year: 305, real: 'Listen to a Spanish speaker say nada.', name: 'b, d, g go soft', says: 'Between vowels, b becomes v, d becomes dh (as in “this”) and g becomes gh.',
+      fn: w => w.replace(re('(?<=#V)[bdg](?=#V)'), c => ({ b: 'v', d: 'ð', g: 'ɣ' }[c])) },
+
+    { id: 'umlaut', where: 'hill', year: 455, real: 'This is why English has foot and feet, mouse and mice.', name: 'vowels lean towards i', says: 'When the next syllable has an i, a becomes e, o becomes ö and u becomes ü.',
+      fn: w => w.replace(re('[aouAOU](?=#C*[iI])'), map({ a: 'e', o: 'ö', u: 'ü' })) },
+    { id: 'ends', where: 'hill', year: 530, real: 'English name once had two syllables.', name: 'word endings drop', says: 'An unstressed vowel at the end of a word is lost, unless it is the only one.',
+      fn: w => (w.match(re('#V')) || []).length > 1 ? w.replace(re('#W$'), '') : w },
+    { id: 'uo', where: 'hill', year: 650, real: 'German did this: older künic is now König, “king”.', name: 'ü opens to ö before m and n', says: 'ü becomes ö when m or n follows.',
+      fn: w => w.replace(/[üÜ](?=[mn])/g, map({ ü: 'ö' })) },
+    { id: 'squeeze', where: 'hill', year: 685, real: 'Say police quickly.', name: 'the vowel before the beat is squeezed out', says: 'A weak e or i just before the stressed syllable is lost if l, r or s follows it.',
+      fn: w => w.replace(re('(?<=^#C)[ei](?=[lrs]#S)'), '') },
+    { id: 'f', where: 'hill', year: 735, real: 'It is how Latin pater lines up with English father.', name: 'p becomes f', says: 'Every p becomes f. Any hill word with a p in it came from somewhere else, later.',
+      fn: w => w.replace(/p/g, 'f') },
+    { id: 'str', where: 'hill', year: 800, real: 'The t in English stream got in this way.', name: 'sr becomes str', says: 'A t slips in between s and r.',
+      fn: w => w.replace(/sr/g, 'str') },
+    { id: 'hard', where: 'hill', year: 850, real: 'German Hund, “dog”, ends in a t when you say it.', name: 'last sounds harden', says: 'At the end of a word, b, d, g, v, dh, gh become p, t, k, f, th, kh.',
+      fn: w => w.replace(/[bdgvðɣ]$/, c => ({ b: 'p', d: 't', g: 'k', v: 'f', ð: 'θ', ɣ: 'x' }[c])) },
+    { id: 'pale', where: 'hill', year: 930, real: 'English does it every time anyone says about or sofa.', name: 'weak a fades to e', says: 'Every unstressed a becomes e.',
+      fn: w => w.replace(/a/g, 'e') },
+
+    { id: 'voice', where: 'shore', year: 450, real: 'Latin vita, “life”, is vida in Spanish.', name: 'p, t, k pick up a hum', says: 'Between vowels, p becomes b, t becomes d and k becomes g.',
+      fn: w => w.replace(re('(?<=#V)[ptk](?=#V)'), c => ({ p: 'b', t: 'd', k: 'g' }[c])) },
+    { id: 'v', where: 'shore', year: 505, real: 'German did it: Wasser, “water”, starts with a v sound.', name: 'w becomes v', says: 'Every w becomes v.',
+      fn: w => w.replace(/w/g, 'v') },
+    { id: 'sh', where: 'shore', year: 555, real: 'Latin has septem, “seven”, where Greek has hepta.', name: 's becomes h', says: 'Every s becomes h. (The old h was long gone by then.)',
+      fn: w => w.replace(/s/g, 'h') },
+    { id: 'wear', where: 'shore', year: 640, real: 'Latin vita, Spanish vida, French vie.', name: 'b, d, g wear away', says: 'Between vowels, b, d, g, dh and gh are lost altogether.',
+      fn: w => w.replace(re('(?<=#V)[bdgðɣ](?=#V)'), '') },
+    { id: 'nose', where: 'shore', year: 705, real: 'Latin luna, “moon”, is lua in Portuguese, and was once said through the nose.', name: 'n goes up the nose', says: 'Between vowels, n is lost and the vowel before it is said through the nose, which is written with a hat: â, û.',
+      fn: w => w.replace(re('(#V)n(?=#V)'), (_, v) => nasal(v)).replace(re('[âêîôû](?=([AEOIUÂÊÎÔÛ]))'), '§').replace(/§([AEIOU])/g, (_, v) => nasal(v)).replace(/§/g, '') },
+    { id: 'lower', where: 'shore', year: 790, real: 'Latin lupus, “wolf”, is lupo in Italian.', name: 'last vowels sink', says: 'At the end of a word, after a consonant, weak i becomes e and weak u becomes o.',
+      fn: w => w.replace(re('(?<=#C)[iu]$'), c => ({ i: 'e', u: 'o' }[c])) },
+    { id: 'melt', where: 'shore', year: 840, real: 'Polish ł used to be an l and is now a w.', name: 'l melts', says: 'Between vowels, l becomes y next to an i and w everywhere else.',
+      fn: w => w.replace(re('(?<=(#V))l(?=(#V))'), (_, a, b) => (/[iIîÎ]/.test(a + b) ? 'y' : 'w')) },
+    { id: 'touch', where: 'shore', year: 885, real: 'Latin aurum, “gold”, is oro in Spanish.', name: 'touching vowels run together', says: 'h is lost between vowels, and vowels that touch then join: au becomes o, eu becomes ö, oe becomes we, eo becomes yo.',
+      fn: w => w.replace(re('(?<=#V)h(?=#V)'), '')
+        .replace(/aU/g, 'O').replace(/âU/g, 'Ô').replace(/Au$/, 'O')
+        .replace(re('a(?=#S)'), '').replace(/Eu$/, 'Ö')
+        .replace(/Oe$/, 'wE').replace(/Oa$/, 'wA')
+        .replace(re('[ei](?=#S)'), 'y').replace(re('[ou](?=#S)'), 'w').replace(/([yw])\1/g, '$1') },
+    { id: 'tch', where: 'shore', year: 940, real: 'It is why English nature has a ch in the middle.', name: 't becomes ch before i and y', says: 't before i or y becomes ch, and swallows the y.',
+      fn: w => w.replace(/ty/g, 'č').replace(/t(?=[iIîÎ])/g, 'č') },
+  ];
+  LL.lawsFor = b => LL.LAWS.filter(l => l.where === 'both' || l.where === b);
+
+  // Every stage of a word from one year to another. b: 'both' | 'hill' | 'shore'
+  LL.trace = (w, b, from = 0, to = 1000) => {
+    const out = [{ form: w, year: from, law: null }];
+    for (const l of LL.lawsFor(b)) {
+      if (l.year <= from && from > 0) continue;
+      if (l.year > to) break;
+      const n = l.fn(w);
+      if (n !== w) { out.push({ form: n, year: l.year, law: l.id }); w = n; }
+    }
+    return out;
+  };
+  LL.at = (w, b, year, from = 0) => LL.trace(w, b, from, year).at(-1).form;
+
+  // ── Writing ──────────────────────────────────────────────────────────────
+  const spell = { č: 'ch', ð: 'dh', θ: 'th', ɣ: 'gh', x: 'kh', š: 'sh' };
+  LL.write = w => [...w].map(c => spell[low(c)] || low(c)).join('');
+
+  // ── Syllables, for singing ───────────────────────────────────────────────
+  const onsets = /^(?:[^aeiou]?|[ptkbdgfsčθx][lrwy]|str|s[ptkmnlw]|t[ls]|ts|k[ls]|pl|dl|[mnhv][wy])$/;
+  LL.syll = w => {
+    const cs = [...w], vs = cs.map((c, i) => (V.includes(c) ? i : -1)).filter(i => i >= 0);
+    if (!vs.length) return [{ on: w, v: '', co: '', stress: false }];
+    const out = [];
+    let start = 0;
+    vs.forEach((vi, k) => {
+      const next = vs[k + 1];
+      let end;
+      if (next === undefined) end = cs.length;
+      else { const mid = cs.slice(vi + 1, next); let take = 0; while (take < mid.length && !onsets.test(mid.slice(take).join(''))) take++; end = vi + 1 + take; }
+      out.push({ on: cs.slice(start, vi).join(''), v: cs[vi], co: cs.slice(vi + 1, end).join(''), stress: S.includes(cs[vi]) });
+      start = end;
+    });
+    // a diphthong (vowel + weak i/u straight after a stressed one) stays one syllable
+    return out;
+  };
+
+  // ── How alike two words sound ────────────────────────────────────────────
+  const vow = { a: [0, 1, 0], e: [1, 0, 0], i: [2, 0, 0], o: [1, 2, 1], u: [2, 2, 1], ü: [2, 0, 1], ö: [1, 0, 1] };
+  const hat = { â: 'a', ê: 'e', î: 'i', ô: 'o', û: 'u' };
+  const con = { // place 0 lips … 5 throat, manner 0 stop … 4 glide, voice
+    p: [0, 0, 0], b: [0, 0, 1], m: [0, 2, 1], f: [.5, 1, 0], v: [.5, 1, 1], w: [0, 4, 1], θ: [1, 1, 0], ð: [1, 1, 1],
+    t: [1.5, 0, 0], d: [1.5, 0, 1], n: [1.5, 2, 1], s: [1.5, 1, 0], l: [1.5, 3, 1], r: [1.5, 3.4, 1], č: [2.5, .6, 0], š: [2.5, 1, 0], y: [3, 4, 1],
+    k: [4, 0, 0], g: [4, 0, 1], ɣ: [4, 1, 1], x: [4, 1, 0], h: [5, 1, 0] };
+  const sub = (a, b) => {
+    if (a === b) return 0;
+    const la = low(a), lb = low(b), st = (a !== la) === (b !== lb) ? 0 : .35;
+    const na = hat[la] ? 1 : 0, nb = hat[lb] ? 1 : 0, va = vow[hat[la] || la], vb = vow[hat[lb] || lb];
+    if (va && vb) return Math.min(1, st + (na !== nb ? .2 : 0) + .25 * Math.abs(va[0] - vb[0]) + .2 * Math.abs(va[1] - vb[1]) + .1 * Math.abs(va[2] - vb[2]));
+    const ca = con[la], cb = con[lb];
+    if (ca && cb) return Math.min(1, .16 * Math.abs(ca[0] - cb[0]) + .18 * Math.abs(ca[1] - cb[1]) + .2 * Math.abs(ca[2] - cb[2]) + .08);
+    return 1.6;
+  };
+  LL.dist = (a, b) => {
+    a = [...a]; b = [...b];
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i * .8]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j * .8;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + .8, d[i][j - 1] + .8, d[i - 1][j - 1] + sub(a[i - 1], b[j - 1]));
+    return d[a.length][b.length] / Math.max(a.length, b.length);
+  };
+
+  // ── Putting any word through it ──────────────────────────────────────────
+  // Borrow a word from the reader into the old language: only its sounds, and a vowel after every consonant.
+  LL.borrow = raw => {
+    let s = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 's').replace(/[^a-z]/g, '');
+    s = s.replace(/tch|ch/g, 'ki').replace(/sch|sh/g, 's').replace(/ph/g, 'p').replace(/th/g, 't').replace(/ck/g, 'k').replace(/qu/g, 'kuw').replace(/x/g, 'ks')
+      .replace(/c(?=[eiy])/g, 's').replace(/[cq]/g, 'k').replace(/z/g, 's').replace(/f/g, 'p').replace(/v/g, 'w').replace(/j/g, 'y')
+      .replace(/([bdgkpt])h/g, '$1').replace(/y(?![aeiou])/g, 'i')
+      .replace(/ee|ie|ea/g, 'i').replace(/oo|ou/g, 'u').replace(/([a-z])\1+/g, '$1');
+    if (!s) return '';
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      out += s[i];
+      if (!'aeiou'.includes(s[i]) && !(s[i + 1] && 'aeiou'.includes(s[i + 1]))) {
+        const prev = [...out].reverse().find(c => 'aeiou'.includes(c)) || 'u';
+        out += i === s.length - 1 ? (prev === 'i' || prev === 'e' ? 'i' : 'u') : prev;
+      }
+    }
+    out = out.replace(/iyi/g, 'i');
+    const vs = [...out].map((c, i) => ('aeiou'.includes(c) ? i : -1)).filter(i => i >= 0);
+    const at = vs.length > 1 ? vs.at(-2) : vs[0];
+    return out.slice(0, at) + up(out[at]) + out.slice(at + 1);
+  };
+}
+
+
+// ===== data.js =====
+// The village: its words, its song and the people who sang it.
+const LD = {};
+{
+  // word: [old form, what it meant, {hill: later meaning, shore: later meaning}]
+  LD.WORDS = {
+    sleep: ['nUme', 'sleep!'], small: ['tilIma', 'my small one', { hill: 'Tlim, a girl’s name' }], went: ['sOte', 'has gone out'],
+    sea: ['pelAru', 'the sea', { hill: 'fog', shore: '(no longer said)' }], and: ['wa', 'and'], left: ['mAte', 'has left'],
+    itssalt: ['sirUna', 'its salt', { hill: 'frost' }], ondoor: ['wanAri', 'on the door'], count: ['tesOmo', 'I count'],
+    lamps: ['lOmi', 'lamps', { hill: '(taken for ewes)', shore: 'windows' }], coming: ['dakUra', 'coming in', { shore: '(taken for going dark)' }],
+    one: ['Ima', 'one', { hill: '(only in the song)' }], two: ['sEdi', 'two', { hill: '(only in the song)' }], three: ['kUlo', 'three', { hill: '(only in the song)' }], four: ['hAri', 'four', { hill: '(only in the song)' }],
+    late: ['nElu', 'late, slow', { hill: 'lame', shore: 'late' }], nightly: ['yalUki', 'every night', { hill: 'always' }], home: ['mOye', 'comes home'],
+    lamp: ['lOma', 'lamp', { shore: 'window' }], ewe: ['lUma', 'ewe'], ewes: ['lUmi', 'ewes'], dimming: ['dahUra', 'going dark'],
+    salt: ['sIru', 'salt'], goose: ['sIro', 'goose'], itsgoose: ['sirOna', 'its goose'], door: ['wAna', 'door'], night: ['lUki', 'night'],
+    mother: ['Ama', 'mother'], old: ['bEku', 'old'], father: ['pAde', 'father'], sister: ['kIna', 'sister'], brother: ['rOki', 'brother'], child: ['gUmi', 'child'],
+    hand: ['wIre', 'hand'], eye: ['kIdo', 'eye'], mouth: ['dUne', 'mouth'], bread: ['hApi', 'bread'], milk: ['mIlu', 'milk'], soup: ['sUpe', 'soup'],
+    boat: ['tUga', 'boat', { hill: 'trough' }], water: ['hAsi', 'water'], river: ['tAmo', 'river'], sand: ['pElo', 'sand'], stone: ['hEbu', 'stone'], hill: ['gOla', 'hill'],
+    road: ['rUda', 'road'], moon: ['bEla', 'moon'], star: ['sOpi', 'star'], wind: ['gIru', 'wind'], rain: ['hUdi', 'rain'], cold: ['kAsu', 'cold'],
+    fire: ['hOna', 'fire'], roof: ['kApu', 'roof'], cradle: ['bAto', 'cradle'], song: ['yOri', 'song'], rope: ['dAri', 'rope'], needle: ['tEka', 'needle'],
+    wool: ['wOsu', 'wool'], dog: ['nEku', 'dog'], bird: ['pInu', 'bird'], eel: ['lEpi', 'eel'],
+  };
+  // words that came later: branch, year they arrived, form then
+  LD.LATER = {
+    shan: { form: 'šAn', branch: 'hill', year: 610, means: 'one', from: 'borrowed from the traders in the pass' },
+    hum: { form: 'mm', branch: 'shore', year: 430, means: 'hummed, not said', from: 'a hum where a word used to be' },
+    oldmother: { form: 'ama bEgu', branch: 'shore', year: 460, means: 'the old mother', from: 'ama, mother + begu, old' },
+    grandmother: { form: 'amabEgu', branch: 'shore', year: 480, means: 'Grandmother', from: 'ama begu, “old mother”, said as one word' },
+  };
+
+  // the lullaby: six lines of word ids
+  LD.SONG = [
+    ['sleep', 'small', 'went', 'sea'],
+    ['and', 'left', 'itssalt', 'ondoor'],
+    ['count', 'lamps', 'coming'],
+    ['one', 'two', 'three', 'four'],
+    ['one', 'late', 'nightly', 'one'],
+    ['sleep', 'sleep', 'home', 'sea'],
+  ];
+  LD.PUNCT = [[',', '.', '', ''], ['', '', '', '.'], ['', '', ':'], [',', ',', ',', '.'], ['', '.', ',', '.'], [',', '.', '', '.']];
+  LD.SENSE = [
+    'Sleep, my small one. The sea has gone out',
+    'and left its salt on the door.',
+    'I count the lamps as they come in:',
+    'one, two, three, four.',
+    'One is late. Every night, one.',
+    'Sleep, sleep. The sea comes home.',
+  ];
+
+  // [year, name (old form), the one plain sentence, male?]
+  const shared = [
+    [0, 'dosIra', 'Five boats had gone out. She made it up on the doorstep, to keep the child quiet and herself busy.'],
+    [22, 'tekOru', 'He was the child. He remembered the song all his life, and nothing about the evening.', 1],
+    [49, 'sohEri', 'Learned it from her father, who only sang when he was mending nets, and stopped when he saw her listening.'],
+    [75, 'harEnu', 'Never said an h in her life, nor did any of her friends. Her mother said that was the end of the song.'],
+    [98, 'malUte', 'Had six children and sang it to the first two. The others got it from them.'],
+    [126, 'yadIma', 'Was taught it by a brother of five. As long as she lived, the sea left its goose on the door.'],
+    [149, 'wesOma', 'Asked what the goose was doing there. Put the salt back.'],
+    [177, 'nubEli', 'Sang it to a calf one bad winter. It worked on the calf.'],
+    [201, 'kirAne', 'Was born Kirane and buried Chirane, and never moved house.'],
+    [228, 'betUli', 'Learned it for a child who did not live, and sang it to her sister’s.'],
+    [252, 'tomEha', 'Could not hold a tune. Her children got the words from her and the notes from a neighbour.'],
+    [279, 'lidAku', 'Went deaf at thirty. After that she kept time by the child’s breathing, so her family has sung it slower ever since.'],
+    [306, 'namOdi', 'Spoke so softly that her grandmother thought she was hiding something.'],
+    [333, 'dosIra', 'Was named after somebody. Nobody could tell her who.'],
+    [358, 'sohEri', 'Had two daughters and one bed. She taught them both at once: the elder took the tune, and the younger went above it.'],
+    [384, 'nubEli', 'Sang it in two parts until the salt pans failed. One sister went up into the hills with the low part. One stayed on the shore with the high.', 0, 'pirAne'],
+  ];
+  const hill = [
+    [409, 'malUte', 'Her mother sang the low half and left room for the other. She took the pauses for part of the song.'],
+    [433, 'dosIra', 'Told her son that the white stuff filling the valley was the sea. She meant to put him right later.'],
+    [459, 'betUli', 'Scraped the door with a knife every morning until May. She never wondered what the second line was about.'],
+    [486, 'tekOru', 'A shepherd. He sang it to the lambs he was rearing by hand, and later, with less success, to a daughter.', 1],
+    [511, 'wesOma', 'Did not sing it. She said it, flatly, in the dark, like a list. No version ever worked faster.'],
+    [537, 'sohEri', 'Swallowed the ends of her words, as the young did. The old asked where she was going in such a hurry.'],
+    [561, 'nubEli', 'Thought tilim was the name of the girl in the song. It was pretty, so she gave it to her daughter.'],
+    [588, 'tilIma', 'The first Tilim. Until she was seven she believed the song was about her, and then she had a brother.'],
+    [612, 'harEnu', 'Bought needles from the traders in the pass, and learned to count the way they did so as not to be cheated.'],
+    [637, 'betUli', 'Asked her mother what im, sedh, kul, er meant. Her mother said that was just how it went.'],
+    [663, 'mosAne', 'Had never seen anyone carry a lamp outdoors. She had forty ewes.'],
+    [690, 'kelImo', 'Had twins, and had to sing it twice through, because the second one noticed.'],
+    [712, 'kirAne', 'Kept a lame ewe three years longer than was sensible, because of the song.'],
+    [739, 'pirAne', 'Her grandmother went on calling her Pran. The children thought it was the old woman’s teeth.'],
+    [765, 'wesOma', 'Nursed eleven people through the fever and buried nine. She sang it to all of them. It was the only one she had.'],
+    [788, 'garEno', 'Learned it from the woman who nursed her. Her own mother had sung a different one, and that one is lost.'],
+    [812, 'tilIma', 'Sang only when the cradle came down, and let the small notes go. She was tired.'],
+    [838, 'ronIke', 'Drove a cart. He sang it to the mule, not knowing that his daughter was awake in the back.', 1],
+    [861, 'dosIra', 'Married into the next valley and was told she had the words wrong. She had them right.'],
+    [887, 'etUna', 'Called a drowsy child imseth. By the time she was old, everyone did.'],
+    [912, 'orIma', 'Her daughters sang it to her at the end, with two lines the wrong way round. She let them.'],
+    [938, 'malUte', 'A visiting schoolmaster wrote it down as she sang. He corrected three words and was wrong about all of them.'],
+    [963, 'kelImo', 'Always sang it standing at the open door, because her mother had. There is nothing to see from the door.'],
+    [989, 'tilIma', 'Takes the fleeces down to the shore every spring. Her daughter will not settle in a strange bed.'],
+  ];
+  const shore = [
+    [411, 'kelImo', 'Was taught the high half and told that there was another. She never heard it.'],
+    [436, 'harEnu', 'Lost three uncles in one week. Where the song says the sea, she hummed.'],
+    [463, 'betUli', 'Sang “the old mother” where her mother had hummed. Nobody on the shore would call the sea by its name after dark.'],
+    [488, 'tomEha', 'Took the old mother for somebody’s grandmother, and asked after her health.'],
+    [515, 'wesOma', 'Raised nine children, none of them hers. All nine say that theirs is the right version.'],
+    [540, 'dosIra', 'Put a pinch of salt on the doorstep every night, because the song said to. It kept the slugs off.'],
+    [566, 'sohEri', 'Her father was the last man on the shore who could say an s. The children thought he was hissing at them.'],
+    [592, 'tekOru', 'A ferryman. He sang it on the last crossing, and then had to wake people up to get off.', 1],
+    [618, 'lukIra', 'Remembered boats at the end of the street. By then it was grass, and the water was an hour’s walk away.'],
+    [644, 'yadIma', 'Said daura for a boat coming in and daura for a lamp going out. You could tell from the rest of the sentence.'],
+    [670, 'malUte', 'There were no boats to count. From the bed she could see the whole street, and the lamps going out one by one.'],
+    [694, 'nubEli', 'Thought it was a cheerful tune. Nobody had told her about the part that goes underneath.'],
+    [721, 'harEnu', 'Had a cold the whole winter that she taught it. Her grandson says that is why they talk like that.'],
+    [762, 'pirAne', 'Sang it through a wall to a child with the fever, because she was not allowed in.'],
+    [783, 'hulEra', 'Was the child behind the wall. All her life she sang it a little too loudly.'],
+    [805, 'namOdi', 'Lived when the words for salt and goose became the same word. There was at least one bad soup.'],
+    [828, 'betUli', 'Was paid to sing it to a rich man’s baby in the town, and sent the money home to her own.'],
+    [853, 'hadOsi', 'Was the rich man’s baby. He sang it to his daughter himself, and people remarked on it.', 1],
+    [877, 'tilIma', 'Could remember only the first line and the counting. She asked three neighbours for the rest, and they disagreed.'],
+    [902, 'sohEri', 'Timed eggs by it. Twice through for soft, three times for hard.'],
+    [926, 'wesOma', 'Stopped singing the year her son left. Started again when he came home with a baby and no explanation.'],
+    [951, 'mosAne', 'Never put out the last lamp until everyone was in. If you asked, she said it was for Grandmother.'],
+    [975, 'lidAku', 'Has outlived her husband, her brother and both of the people who said she sang flat.'],
+    [998, 'dosIra', 'Lets the room over the salt store to people passing through. The walls are thin.'],
+  ];
+  const mk = (rows, branch, off) => rows.map(([year, name, says, male, name2], i) => ({ n: off + i, year, name, name2, says, male: !!male, branch }));
+  LD.SINGERS = { both: mk(shared, 'both', 1), hill: mk(hill, 'hill', 17), shore: mk(shore, 'shore', 17) };
+
+  // Things that happened to the song which no sound law did. at = singer number.
+  // put: [line, slot, new word id]; sense: {line: english}; slots: which words the note belongs to
+  LD.EVENTS = [
+    { branch: 'both', at: 6, means: 'its goose', kind: 'misheard', slots: [[1, 2]], put: [[1, 2, 'itsgoose']], sense: { 1: 'and left its goose on the door.' },
+      note: 'Misheard. Siruna, “its salt”, and sirona, “its goose”, are one vowel apart.' },
+    { branch: 'both', at: 7, means: 'its salt', kind: 'mended', slots: [[1, 2]], put: [[1, 2, 'itssalt']], sense: { 1: 'and left its salt on the door.' },
+      note: 'Mended. The goose lasted one lifetime.' },
+
+    { branch: 'hill', at: 18, means: 'fog', kind: 'new meaning', slots: [[0, 3], [5, 3]], sense: { 0: 'Sleep, my small one. The fog has gone out', 5: 'Sleep, sleep. The fog comes home.' },
+      note: 'New meaning. Nobody up here has seen the sea, but something white fills the valley and goes out again. Pelaru is fog now.' },
+    { branch: 'hill', at: 19, means: 'frost', kind: 'new meaning', slots: [[1, 2]], sense: { 1: 'and left its frost on the door.' },
+      note: 'New meaning. What fog leaves on a door is not salt. In the song, siruna is frost.' },
+    { branch: 'hill', at: 23, means: 'a girl’s name', kind: 'misheard', slots: [[0, 1]], sense: { 0: 'Sleep, Tilim. The fog has gone out' },
+      note: 'Misheard. Tilim, “my small one”, had stopped being a word anyone used, so it became somebody.' },
+    { branch: 'hill', at: 25, means: 'one', kind: 'borrowed', slots: [[4, 0], [4, 3]], put: [[4, 0, 'shan'], [4, 3, 'shan']],
+      note: 'Borrowed. Shan, “one”, came with the needles. No home-made hill word has an sh in it.' },
+    { branch: 'hill', at: 26, means: 'nobody knows', kind: 'forgotten', slots: [[3, 0], [3, 1], [3, 2], [3, 3]], sense: { 3: '(that’s just how it goes)' },
+      note: 'Forgotten. Everybody counts in the traders’ numbers now. The old ones are left in one line of one song.' },
+    { branch: 'hill', at: 27, means: 'ewes', kind: 'misheard', slots: [[2, 1]], put: [[2, 1, 'ewes']], sense: { 2: 'I count the ewes as they come in:' },
+      note: 'Two words met. Lomi, lamps, and lumi, ewes, have both worn down to löm. Only one of them still made sense.' },
+    { branch: 'hill', at: 29, means: 'lame', kind: 'new meaning', slots: [[4, 1]], sense: { 4: 'One is lame. Every night, one.' },
+      note: 'New meaning. Nel was “slow”. Said of a ewe, it is “lame”.' },
+    { branch: 'hill', at: 34, means: 'always', kind: 'new meaning', slots: [[4, 2]], sense: { 4: 'One is lame. There is always one.' },
+      note: 'New meaning. Yalüch, “every night”, has loosened into “always”.' },
+    { branch: 'hill', at: 36, means: 'sleepy', kind: 'new meaning', slots: [[3, 0], [3, 1], [3, 2], [3, 3]], join: true, sense: { 3: 'sleepy, and something or other.' },
+      note: 'New word. Im, seth was “one, two”. Said to enough drowsy children, imseth means “sleepy”.' },
+
+    { branch: 'shore', at: 18, means: 'hummed, not said', kind: 'not said', slots: [[0, 3], [5, 3]], put: [[0, 3, 'hum'], [5, 3, 'hum']], sense: { 0: 'Sleep, my small one. The … has gone out', 5: 'Sleep, sleep. The … comes home.' },
+      note: 'Not said. After the drownings the word was bad luck, so there is a hum where the sea was.' },
+    { branch: 'shore', at: 19, means: 'the old mother', kind: 'replaced', slots: [[0, 3], [5, 3]], put: [[0, 3, 'oldmother'], [5, 3, 'oldmother']],
+      sense: { 0: 'Sleep, my small one. The old mother has gone out', 1: 'and left her salt on the door.', 5: 'Sleep, sleep. The old mother comes home.' },
+      note: 'Replaced. Ama begu, “old mother”, is a polite way round the sea’s real name.' },
+    { branch: 'shore', at: 20, means: 'Grandmother', kind: 'new meaning', slots: [[0, 3], [5, 3]], put: [[0, 3, 'grandmother'], [5, 3, 'grandmother']],
+      sense: { 0: 'Sleep, my small one. Grandmother has gone out', 5: 'Sleep, sleep. Grandmother comes home.' },
+      note: 'New meaning. The two words became one, and people forgot that it had ever meant the sea.' },
+    { branch: 'shore', at: 27, means: 'going dark', kind: 'misheard', slots: [[2, 2]], put: [[2, 2, 'dimming']], sense: { 2: 'I count the lamps as they go dark:' },
+      note: 'Two words met. Dagura, coming in, and daura, going dark, are both daura now. With no boats left, only one made sense.' },
+    { branch: 'shore', at: 31, means: 'windows', kind: 'new meaning', slots: [[2, 1]], sense: { 2: 'I count the windows going dark:' },
+      note: 'New meaning. From the bed, a lamp and a lit window are the same thing, and lome is what people call windows now.' },
+  ];
+}
+
+
+// ===== song.js =====
+// The song as each singer had it: sound laws from the engine, plus what people did to it.
+const LS = {};
+{
+  const L = typeof module !== 'undefined' ? require('./engine.js') : LL;
+  const D = typeof module !== 'undefined' ? require('./data.js') : LD;
+
+  // the form of word id in a branch in a year (or null before it exists)
+  LS.form = (id, branch, year) => {
+    const l = D.LATER[id];
+    if (l) return l.form === 'mm' ? 'mm' : year < l.year ? null : L.trace(l.form, l.branch, l.year, year).at(-1).form;
+    return L.at(D.WORDS[id][0], branch, year);
+  };
+  LS.show = f => (f === 'mm' ? 'mm' : L.write(f));
+  LS.chain = b => (b === 'both' ? D.SINGERS.both : [...D.SINGERS.both, ...D.SINGERS[b]]);
+
+  const cache = {};
+  // every state of the song down one line of singers
+  LS.states = b => cache[b] ||= (() => {
+    const slots = D.SONG.map(l => l.map(id => ({ id, means: D.WORDS[id][1], since: 1, joined: false })));
+    const sense = [...D.SENSE];
+    let prev = null;
+    return LS.chain(b).map(s => {
+      const br = s.branch, evs = D.EVENTS.filter(e => e.branch === br && e.at === s.n);
+      const senseChanged = [];
+      for (const e of evs) {
+        for (const [l, i, id] of e.put || []) slots[l][i].id = id;
+        for (const [l, i] of e.slots) slots[l][i].means = e.means;
+        if (e.join) { slots[3][0].joined = true; slots[3][2].joined = true; slots[3][2].means = slots[3][3].means = 'nobody knows'; }
+        for (const k in e.sense || {}) { sense[k] = e.sense[k]; senseChanged.push(+k); }
+      }
+      const last = prev ? prev.singer.year : -1;
+      const laws = L.lawsFor(br).filter(x => x.year > last && x.year <= s.year);
+      // the hill name follows the hill's own laws: Tilim is later squeezed to Tlim
+      const lines = slots.map((line, li) => line.map((t, i) => {
+        const form = LS.form(t.id, br, s.year), text = LS.show(form);
+        const was = prev && prev.lines[li][i];
+        return { id: t.id, form, text, means: t.means, joined: t.joined, changed: !!was && (was.text !== text || was.means !== t.means) };
+      }));
+      const cap = lines[0][1].text;
+      const sn = sense.map(x => x.replace(/Tilim/, cap[0].toUpperCase() + cap.slice(1)));
+      const st = { singer: s, lines, sense: sn, events: evs, laws, senseChanged: prev ? sn.map((x, i) => (x !== prev.sense[i] ? i : -1)).filter(i => i >= 0) : [] };
+      return (prev = st);
+    });
+  })();
+  LS.name = s => {
+    const f = n => { const w = L.write(L.at(n, s.branch, s.year)); return w[0].toUpperCase() + w.slice(1); };
+    return s.name2 ? `${f(s.name)} and ${f(s.name2)}` : f(s.name);
+  };
+  // the history of one place in the song: every form it has had, and why it changed
+  LS.slot = (b, li, i, upto = 1000) => {
+    const out = [];
+    let p = null;
+    for (const st of LS.states(b)) {
+      if (st.singer.year > upto) break;
+      const t = st.lines[li][i];
+      if (!p || t.text !== p.text || t.means !== p.means) {
+        const e = st.events.find(e => e.slots.some(([a, c]) => a === li && c === i));
+        const laws = p && p.id === t.id && t.text !== p.text ? L.trace(...(D.LATER[t.id] ? [D.LATER[t.id].form, b, D.LATER[t.id].year] : [D.WORDS[t.id][0], b, 0]), st.singer.year)
+          .filter(x => x.law && x.year > p.year).map(x => ({ id: x.law, form: x.form, year: x.year })) : [];
+        out.push({ year: st.singer.year, text: t.text, means: t.means, form: t.form, id: t.id, laws, event: e || null, singer: st.singer });
+      }
+      p = { ...t, year: st.singer.year };
+    }
+    return out;
+  };
+  // which known words sound like this one, in this branch and year
+  LS.near = (form, branch, year, skip = []) => Object.keys(D.WORDS).filter(id => !skip.includes(id))
+    .map(id => ({ id, form: L.at(D.WORDS[id][0], branch, year) })).map(x => ({ ...x, d: L.dist(form, x.form) })).sort((a, b) => a.d - b.d);
+  LS.homophones = (branch, year) => {
+    const m = {};
+    for (const id in D.WORDS) (m[L.write(L.at(D.WORDS[id][0], branch, year))] ||= []).push(id);
+    return Object.values(m).filter(x => x.length > 1);
+  };
+}
+
+
+// ===== tune.js =====
+// The tune: one bar to every stressed syllable, 24 bars, two parts a third apart.
+const LT = {};
+{
+  const L = typeof module !== 'undefined' ? require('./engine.js') : LL;
+  // Low part as first sung: [note on the beat, notes after it]. Numbers are steps above the home note. null = a bar of breath.
+  LT.LOW = [
+    [4, [3, 4]], [5, [4]], [4, [3, 4]], [3, [2, 2]],
+    [2, [3, 3]], [4, [3, 2]], [1, [1]], [null, [2]],
+    [3, [3]], [4, [4, 5]], [6, [5]], [null, []],
+    [4, [4]], [3, [3]], [2, [2]], [1, [1]],
+    [2, [1]], [0, [0, 1]], [2, [1]], [-1, [-1]],
+    [4, [3]], [3, [2]], [2, [1, 1]], [0, [0]],
+  ];
+  LT.BARS = [4, 4, 4, 4, 4, 4]; // bars to a line
+  LT.UP = 2; // the high part goes two steps (a third) above
+  LT.semis = (deg, flatSix) => { const s = [0, 2, 3, 5, 7, flatSix ? 8 : 9, 10]; return s[((deg % 7) + 7) % 7] + 12 * Math.floor(deg / 7); };
+  // the string underneath. Heard alone, the high part sounds as if home were two steps up: the same notes, in a major key.
+  const MINOR = [0, 3, 0, 3, 0, 0, -1, -1, 3, 0, 4, 4, 4, 3, 0, -1, 0, 0, 0, -1, 0, 3, 0, 0];
+  const MAJOR = [2, 5, 2, 5, 2, 2, -1, -1, 5, 2, -1, -1, 2, 5, 2, -1, 2, 2, 2, -1, 2, 5, 2, 2];
+  LT.roots = major => (major ? MAJOR : MINOR);
+
+  const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+  LT.style = s => {
+    const h = hash(s.name + s.year), hill = s.branch === 'hill', shore = s.branch === 'shore';
+    return {
+      part: shore ? 'high' : s.n === 16 ? 'both' : 'low',
+      beat: (s.n < 12 ? .45 : .49) + (hill ? .0011 * Math.max(0, s.n - 20) : 0) + (h - .5) * .03,
+      tonic: (s.male ? 46 : shore ? 55 : 57) + Math.round((hash(s.name + 'k') - .5) * 3),
+      flatSix: (hill && s.year >= 650) || (shore && s.year >= 694), // both sides flattened the same awkward note
+      major: shore && s.year >= 694,
+      melisma: !(hill && s.year >= 812),
+      turns: shore && s.year >= 592,
+      size: (s.male ? .86 : 1) + (h - .5) * .07,
+      breath: .5 + .5 * hash(s.name + 'b'),
+      seed: Math.floor(h * 1e6) + s.n,
+    };
+  };
+
+  const rhythm = { 0: [3], 1: [2, 1], 2: [1.5, .5, 1], 3: [1, .5, .5, 1], 4: [1, .5, .5, .5, .5] };
+  // Lay the words on the bars. Returns notes with a start and length in beats.
+  LT.lay = (lines, st, part) => {
+    const up = part === 'high' ? LT.UP : 0, flow = [];
+    lines.forEach((line, li) => line.forEach((t, ti) => {
+      if (t.form === 'mm') { flow.push(...[0, 1, 0].map((s, k) => ({ on: '', v: 'm', co: '', stress: !!s, line: li, tok: ti, k }))); return; }
+      t.form.split(' ').forEach(w => {
+        const sy = L.syll(w);
+        sy.forEach((x, k) => flow.push({ ...x, stress: x.stress, line: li, tok: ti, k }));
+      });
+    }));
+    const notes = [];
+    let i = 0, bar = 0;
+    // sounds before the very first beat, if any
+    const pre = []; while (flow[i] && !flow[i].stress) pre.push(flow[i++]);
+    for (let li = 0; li < 6; li++) for (let b = 0; b < LT.BARS[li]; b++, bar++) {
+      const [s, ws] = LT.LOW[bar], t0 = bar * 3;
+      const strong = s !== null && flow[i]?.stress && flow[i].line === li ? flow[i++] : null;
+      const weak = [];
+      // a bar of breath only takes the next line's upbeat
+      const lastOfLine = b === LT.BARS[li] - 1;
+      while (flow[i] && !flow[i].stress && (flow[i].line === li ? strong : (lastOfLine && (s === null || true)))) {
+        if (flow[i].line !== li && s !== null && LT.LOW[bar + 1]?.[0] === null) break;
+        weak.push(flow[i++]);
+      }
+      // line 2 and 3 hold their upbeat for the breath bar
+      if (strong) {
+        const r = rhythm[weak.length], ends = weak.length === 0;
+        const nextNull = LT.LOW[bar + 1]?.[0] === null;
+        const slur = [];
+        const spare = ws.length - weak.length;
+        if (st.melisma && spare > 0) { // the word is shorter than its notes: hold the vowel through them
+          const rr = rhythm[ws.length];
+          let at = t0 + rr[0];
+          for (let k = 0; k < spare; k++) { slur.push({ t: at, deg: ws[k] + up }); at += rr[k + 1]; }
+          notes.push({ syl: strong, t: t0, d: rr[0] + rr.slice(1, spare + 1).reduce((a, b) => a + b, 0), deg: s + up, slur, bar });
+          weak.forEach((w, k) => { const j = spare + k; notes.push({ syl: w, t: at, d: rr[j + 1], deg: ws[j] + up, slur: [], bar }); at += rr[j + 1]; });
+        } else {
+          notes.push({ syl: strong, t: t0, d: r[0] + (ends && nextNull ? .6 : 0), deg: s + up, slur, bar });
+          let at = t0 + r[0];
+          weak.forEach((w, k) => { notes.push({ syl: w, t: at, d: r[k + 1], deg: (ws[Math.min(k, ws.length - 1)] ?? s) + up, slur: [], bar }); at += r[k + 1]; });
+        }
+        if (st.turns && [1, 5, 10, 17, 22].includes(bar)) { // shore singers lean on some notes from above
+          const n = notes.findLast(n => n.syl === strong);
+          n.slur = [{ t: n.t + .22, deg: n.deg + 1 }, { t: n.t + .5, deg: n.deg }, ...n.slur];
+        }
+      } else weak.forEach((w, k) => { const n = weak.length; notes.push({ syl: w, t: t0 + 3 - (n - k) * (n > 1 ? .5 : 1), d: n > 1 ? .5 : 1, deg: ws[Math.min(k, ws.length - 1)] + up, slur: [], bar }); });
+    }
+    return { notes, left: flow.length - i, pre: pre.length, beats: 72 };
+  };
+}
+
+
+// ===== voice.js =====
+// A small singing voice, made from scratch: harmonics shaped by the resonances of a mouth, plus breath and consonant noise.
+// Pure functions over arrays, so the same code is heard in the page and measured in the tests.
+const LV = {};
+{
+  const L = typeof module !== 'undefined' ? require('./engine.js') : LL;
+  const T = typeof module !== 'undefined' ? require('./tune.js') : LT;
+  const SR = LV.SR = 24000, HOP = 96; // control step: 4 ms
+  const TAU = Math.PI * 2;
+  const rng = seed => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  // resonances of the vowels, for a woman's voice, in Hz
+  const VOW = {
+    a: [820, 1350, 2800], e: [510, 2050, 2850], i: [330, 2500, 3200], o: [500, 900, 2750], u: [370, 820, 2650], ü: [340, 1900, 2550], ö: [490, 1600, 2500],
+    â: [720, 1250, 2750], ê: [560, 1900, 2800], î: [380, 2300, 3000], ô: [540, 880, 2700], û: [420, 850, 2600], m: [280, 1050, 2300],
+  };
+  const NASALV = 'âêîôû';
+  // consonants: dur s, voice level, resonances (0 = whatever the vowel has), noise level / centre / width, hiss through the mouth
+  const CON = {
+    m: { d: .085, v: .55, f: [270, 1000, 2250], n: 1 }, n: { d: .075, v: .52, f: [280, 1650, 2600], n: 1 },
+    l: { d: .07, v: .62, f: [370, 1250, 2850] }, r: { d: .05, v: .42, f: [420, 1450, 2000] },
+    w: { d: .075, v: .6, f: [330, 700, 2400] }, y: { d: .07, v: .6, f: [300, 2350, 3050] },
+    b: { stop: 1, d: .065, v: .16, f: [220, 900, 2300], bf: 900, bw: 900, ba: .10 }, d: { stop: 1, d: .06, v: .16, f: [230, 1800, 2850], bf: 3800, bw: 2200, ba: .10 }, g: { stop: 1, d: .065, v: .15, f: [230, -250, 2500], bf: 1900, bw: 900, ba: .10 },
+    p: { stop: 1, d: .09, v: 0, f: [260, 900, 2300], bf: 1000, bw: 1200, ba: .16, asp: .025 }, t: { stop: 1, d: .085, v: 0, f: [260, 1800, 2850], bf: 4300, bw: 2600, ba: .19, asp: .028 },
+    k: { stop: 1, d: .09, v: 0, f: [260, -250, 2500], bf: 1950, bw: 900, ba: .2, asp: .034 },
+    č: { stop: 1, d: .06, v: 0, f: [270, 2000, 2800], bf: 3300, bw: 1800, ba: .2, fr: .07 },
+    s: { d: .115, v: 0, f: [300, 1700, 2700], nf: 6600, nw: 3000, na: .17 }, š: { d: .115, v: 0, f: [300, 1900, 2700], nf: 3300, nw: 1700, na: .19 },
+    f: { d: .1, v: 0, f: [300, 1000, 2400], nf: 5200, nw: 6000, na: .085 }, θ: { d: .1, v: 0, f: [300, 1450, 2600], nf: 5800, nw: 5000, na: .08 },
+    x: { d: .095, v: 0, f: [350, 1300, 2500], nf: 1600, nw: 900, na: .16 }, h: { d: .08, v: .04, f: [0, 0, 0], asp0: .5 },
+    v: { d: .07, v: .42, f: [300, 1000, 2400], nf: 4800, nw: 5000, na: .035 }, ð: { d: .065, v: .42, f: [310, 1500, 2600], nf: 5400, nw: 4500, na: .03 }, ɣ: { d: .07, v: .42, f: [330, 1300, 2450], nf: 1500, nw: 900, na: .035 },
+  };
+
+  // Turn laid-out notes into control tracks, then into sound.
+  // o: { beat, tonic, flatSix, size, breath, seed, from, to } from/to in beats choose a stretch
+  LV.singing = function* (notes, o) {
+    const rand = rng(o.seed || 1), lead = .35, tail = .5;
+    const from = o.from ?? 0, to = o.to ?? 72;
+    const ns = notes.filter(n => n.t >= from - 3 + 1e-6 && n.t < to).filter(n => n.t >= from || (o.pickup && n.syl.line === o.pickup.line && n.t < from)).filter(n => !o.pickup || n.syl.line === o.pickup.line);
+    const sec = b => lead + (b - from) * o.beat + (o.pad || 0);
+    const total = sec(to) + tail, N = Math.ceil(total * SR / HOP) + 2;
+    const mk = v => new Float32Array(N).fill(v);
+    const F = [mk(500), mk(1500), mk(2700)], AV = mk(0), AH = mk(0), NA = mk(0), NF = mk(4000), NW = mk(3000), NZ = mk(0), P = mk(0);
+    const fr = t => Math.max(0, Math.min(N - 1, Math.round(t * SR / HOP)));
+    const set = (tr, a, b, v) => { for (let i = fr(a), e = fr(b); i < e; i++) tr[i] = v; };
+    const conDur = (s, first) => [...s].reduce((a, c) => { const k = CON[L.low(c)]; return a + (k ? k.d + (k.fr || 0) + (k.asp || 0) : 0); }, 0) * (s.length > 1 ? .82 : 1);
+    const marks = [];
+
+    ns.forEach((n, i) => {
+      const nx = ns[i + 1], v = L.low(n.syl.v), vf = VOW[v] || VOW.a;
+      const t0 = sec(n.t), tEndNote = sec(n.t + n.d);
+      const joined = nx && Math.abs(nx.t - (n.t + n.d)) < .02;
+      const on = conDur(n.syl.on), co = conDur(n.syl.co), nxOn = joined ? conDur(nx.syl.on) : 0;
+      const end = joined ? sec(nx.t) - nxOn : tEndNote - .06;
+      const vEnd = Math.max(t0 + .06, end - co);
+      const putCons = (s, start, coda, soft = 1) => {
+        let t = start; const sq = s.length > 1 ? .82 : 1;
+        for (const ch of s) {
+          const c = CON[L.low(ch)]; if (!c) continue;
+          const f = c.f.map((x, k) => (x === 0 ? vf[k] : x < 0 ? Math.max(1100, vf[k] - x) : x));
+          const d = c.d * sq;
+          if (c.stop) {
+            set(AV, t, t + d, c.v); F.forEach((tr, k) => set(tr, t, t + d, f[k])); set(NA, t, t + d, 0); set(AH, t, t + d, 0); t += d;
+            const bl = c.fr ? c.fr * sq : .014, g = coda ? .55 : 1;
+            set(NA, t, t + bl, c.ba * g); set(NF, t - .02, t + bl, c.bf); set(NW, t - .02, t + bl, c.bw);
+            if (c.fr) { set(AV, t, t + bl, 0); F.forEach((tr, k) => set(tr, t, t + bl, f[k])); t += bl; }
+            if (c.asp) { const a = c.asp * sq; set(AV, t, t + a, 0); set(AH, t, t + a, .32 * g); F.forEach((tr, k) => set(tr, t, t + a, (f[k] + vf[k]) / 2)); t += a; }
+          } else {
+            set(AV, t, t + d, c.v * soft); F.forEach((tr, k) => set(tr, t, t + d, f[k])); set(NZ, t, t + d, c.n || 0);
+            set(NA, t, t + d, (c.na || 0) * (coda ? .8 : 1)); if (c.nf) { set(NF, t, t + d, c.nf); set(NW, t, t + d, c.nw); }
+            set(AH, t, t + d, c.asp0 || 0); t += d;
+          }
+        }
+      };
+      putCons(n.syl.on, t0 - on, false);
+      const lv = v === 'm' ? .6 : 1, acc = (n.syl.stress ? 1 : .8) * (1 - .1 * ((n.t % 12) / 12));
+      // a note opens, eases, and at the end of a line is let go
+      const long = vEnd - t0, rel = joined ? 0 : Math.min(.55, long * .5);
+      for (let i = fr(t0), e = fr(vEnd); i < e; i++) { const x = i * HOP / SR - t0; AV[i] = lv * acc * (.72 + .28 * Math.min(1, x / .11)) * (1 - .3 * (1 - Math.exp(-x / .9))) * (rel && x > long - rel ? .12 + .88 * (.5 + .5 * Math.cos(Math.PI * (x - long + rel) / rel)) : 1); }
+       set(NA, t0, vEnd, 0); set(AH, t0, vEnd, .035 + .03 * o.breath);
+      set(NZ, t0, vEnd, v === 'm' ? 1 : NASALV.includes(v) ? .55 : 0);
+      F.forEach((tr, k) => set(tr, t0, vEnd, vf[k]));
+      if (co) { putCons(n.syl.co, vEnd, true, joined ? 1 : .3); }
+      // the mouth moves early for what comes next, and stays put in silence
+      const quietTo = joined ? sec(nx.t) - nxOn : nx ? sec(nx.t) - nxOn : total;
+      if (!joined) { set(AV, end, quietTo, 0); set(AH, end, quietTo, 0); set(NA, end, quietTo, 0); F.forEach((tr, k) => { const x = tr[fr(end - .01)]; set(tr, end, quietTo, x); }); }
+      // pitch
+      const pits = [{ t: n.t, deg: n.deg }, ...n.slur];
+      pits.forEach((p, k) => { const a = k ? sec(p.t) : t0 - on * .6 - .03, b = k < pits.length - 1 ? sec(pits[k + 1].t) : nx ? sec(nx.t) : total; set(P, a, b, o.tonic + T.semis(p.deg, o.flatSix)); });
+      marks.push({ a: t0 - Math.min(on, .08), b: end, line: n.syl.line, tok: n.syl.tok });
+      // a breath before a line that starts after a rest
+      if (!joined && nx && sec(nx.t) - end > .35) { const b = sec(nx.t) - nxOn - .06, a = Math.max(end + .08, b - .34); set(AH, a, b, .075); F.forEach((tr, k) => set(tr, a, b, [600, 1500, 2600][k])); }
+    });
+    if (ns.length) { const f0 = P[fr(sec(ns[0].t))]; for (let i = 0; i < N; i++) if (!P[i]) P[i] = f0; else break; for (let i = 1; i < N; i++) if (!P[i]) P[i] = P[i - 1]; }
+
+    // smooth the tracks (a moving average, run twice, is close to a soft S-curve)
+    const smooth = (tr, ms) => { const w = Math.max(1, Math.round(ms / 8)); for (let pass = 0; pass < 2; pass++) { const s = new Float64Array(N + 1); for (let i = 0; i < N; i++) s[i + 1] = s[i] + tr[i]; for (let i = 0; i < N; i++) { const a = Math.max(0, i - w), b = Math.min(N, i + w + 1); tr[i] = (s[b] - s[a]) / (b - a); } } };
+    F.forEach(tr => smooth(tr, 26)); smooth(AV, 22); smooth(AH, 14); smooth(NA, 6); smooth(NZ, 16); smooth(P, 34);
+
+    // pitch with vibrato that arrives late, and a little wandering
+    const f0 = new Float32Array(N); let held = 0, wob = 0, ph = rand() * 6, last = P[0];
+    for (let i = 0; i < N; i++) {
+      held = Math.abs(P[i] - last) > .03 || AV[i] < .3 ? 0 : held + HOP / SR; last = P[i];
+      wob = wob * .985 + (rand() - .5) * .028; ph += TAU * 5.1 * HOP / SR;
+      const vib = .26 * Math.min(1, Math.max(0, (held - .28) / .5)) * Math.sin(ph);
+      f0[i] = 440 * 2 ** ((P[i] + vib + wob - 69) / 12);
+    }
+
+    // voice: for each control step the size and phase of every harmonic
+    const K = 40, re = new Float32Array(K + 1), im = new Float32Array(K + 1), re1 = new Float32Array(K + 1), im1 = new Float32Array(K + 1);
+    const out = new Float32Array(N * HOP), S = o.size || 1;
+    const res = (f, fc, bw, o2) => { // one resonance, unity at 0 Hz
+      const x = f / fc, d1 = 1 - x * x, d2 = x * bw / fc, m = d1 * d1 + d2 * d2; const r = o2[0], j = o2[1]; const a = d1 / m, b = -d2 / m; o2[0] = r * a - j * b; o2[1] = r * b + j * a;
+    };
+    const tmp = [0, 0];
+    const frame = (i, R, I) => {
+      const f = f0[i], f1 = Math.max(F[0][i] / S, f * 1.02), f2 = F[1][i] / S, f3 = F[2][i] / S, nz = NZ[i];
+      let pow = 0;
+      for (let k = 1; k <= K; k++) {
+        const h = k * f; if (h > 8200) { R[k] = I[k] = 0; continue; }
+        tmp[0] = 1; tmp[1] = 0;
+        res(h, f1, 90 + 60 * nz, tmp); res(h, f2, 120 + 90 * nz, tmp); res(h, f3, 190, tmp); res(h, 3900 / S, 300, tmp); res(h, 4900 / S, 420, tmp);
+        if (nz > .01) { const z = 1 - nz * .72 * Math.exp(-(((h - 900) / 380) ** 2)), lo = 1 + nz * .8 * Math.exp(-(((h - 260) / 130) ** 2)), hi = 1 / (1 + nz * h / 2200); tmp[0] *= z * lo * hi; tmp[1] *= z * lo * hi; }
+        // the source: soft singing, so the upper harmonics fall away quickly
+        const src = 1 / (1 + (h / 420) ** 1.55) * (1 + (h / 5200) ** 2) ** .8;
+        R[k] = tmp[0] * src; I[k] = tmp[1] * src; pow += (R[k] ** 2 + I[k] ** 2) * (h < 500 ? .55 + .45 * h / 500 : 1);
+      }
+      const g = AV[i] * .16 / Math.sqrt(pow + 1e-9) ** .82;
+      for (let k = 1; k <= K; k++) { R[k] *= g; I[k] *= g; }
+    };
+    frame(0, re, im);
+    let phi = 0;
+    // noise: three gentle band filters for breath, one for consonants
+    const bp = () => ({ l: 0, b: 0 }), B = [bp(), bp(), bp()], C = [bp(), bp()];
+    const run = (s, x, fc, bw) => { const g = Math.tan(Math.PI * Math.min(fc, SR * .45) / SR), k = bw / fc, a1 = 1 / (1 + g * (g + k)), v3 = x - s.l, v1 = a1 * (s.b + g * v3), v2 = s.l + g * v1; s.b = 2 * v1 - s.b; s.l = 2 * v2 - s.l; return v1 * k; };
+    for (let i = 0; i < N - 1; i++) {
+      if (i % 300 === 299) yield; // let the page breathe
+      frame(i + 1, re1, im1);
+      const base = i * HOP, voiced = AV[i] > 1e-4 || AV[i + 1] > 1e-4, noisy = AH[i] > 1e-4 || AH[i + 1] > 1e-4, fric = NA[i] > 1e-4 || NA[i + 1] > 1e-4;
+      for (let j = 0; j < HOP; j++) {
+        const u = j / HOP, f = f0[i] + (f0[i + 1] - f0[i]) * u; phi += TAU * f / SR; if (phi > TAU) phi -= TAU;
+        let y = 0;
+        if (voiced) {
+          const c = Math.cos(phi), s = Math.sin(phi); let zr = 1, zi = 0;
+          for (let k = 1; k <= K; k++) { const t = zr * c - zi * s; zi = zr * s + zi * c; zr = t; const a = re[k] + (re1[k] - re[k]) * u, b = im[k] + (im1[k] - im[k]) * u; if (!a && !b && k > 12) break; y += a * zi + b * zr; }
+        }
+        if (noisy) { const a = (AH[i] + (AH[i + 1] - AH[i]) * u) * (voiced ? .65 + .35 * Math.sin(phi) : 1), x = (rand() * 2 - 1) * a; y += .42 * run(B[0], x, F[0][i] / S, 260) + .5 * run(B[1], x, F[1][i] / S, 420) + .36 * run(B[2], x, F[2][i] / S, 700); }
+        if (fric) { const a = NA[i] + (NA[i + 1] - NA[i]) * u, x = (rand() * 2 - 1) * a; y += .55 * run(C[1], run(C[0], x, NF[i], NW[i]), NF[i], NW[i] * 1.4); }
+        out[base + j] = y;
+      }
+      re.set(re1); im.set(im1);
+    }
+    return { audio: out, marks, lead: lead + (o.pad || 0), total: N * HOP / SR };
+  };
+
+  LV.sing = (notes, o) => LV.run(LV.singing(notes, o));
+
+  // one plucked string note, soft and short of brightness
+  LV.pluck = (out, t, midi, amp, dur = 2.6) => {
+    const f = 440 * 2 ** ((midi - 69) / 12), a = Math.round(t * SR), n = Math.min(out.length - a, Math.round(dur * SR));
+    for (let k = 1; k <= 7; k++) {
+      const fk = f * k * Math.sqrt(1 + .00035 * k * k); if (fk > 5000) break;
+      const A = amp * [0, 1, .5, .3, .13, .08, .04, .02][k], dec = Math.exp(-(1.5 + k * .95) / SR), w = TAU * fk / SR; let e = A; const c = 2 * Math.cos(w); let s1 = Math.sin(-w), s2 = Math.sin(-2 * w);
+      for (let i = 0; i < n; i++) { const s = c * s1 - s2; s2 = s1; s1 = s; const at = i < 96 ? i / 96 : 1, rel = n - i < 2400 ? (n - i) / 2400 : 1; out[a + i] += s * e * at * rel; e *= dec; }
+    }
+  };
+
+  // sea or wind: slow swells of filtered noise. kind: {sea:0..1, wind:0..1}
+  LV.air = (n, kind, seed) => {
+    const out = new Float32Array(n), r = rng(seed); let p = 0, q = 0, z = 0; const per = 7.5 * SR;
+    if (!(kind.sea > 0 || kind.wind > 0)) return out;
+    for (let i = 0; i < n; i++) {
+      const x = r() * 2 - 1, ph = (i / per) % 1, sw = ph < .35 ? (ph / .35) ** 2 : ((1 - ph) / .65) ** 1.6;
+      p += .11 * (x - p); q += .012 * (x - q); z += .035 * ((p - q) - z);
+      out[i] = kind.sea * .055 * (p - q) * (.18 + .82 * sw) + kind.wind * .09 * z * (.6 + .4 * Math.sin(i / SR * .7) * Math.sin(i / SR * .31 + 1));
+    }
+    return out;
+  };
+
+  // a small stone room, in stereo. parts: [{audio, pan -1..1, gain, wet}]
+  LV.mix = (parts, len) => {
+    const l = new Float32Array(len), r = new Float32Array(len), send = new Float32Array(len);
+    for (const p of parts) { const a = (p.pan || 0) * .7 * Math.PI / 4 + Math.PI / 4, gl = Math.cos(a) * 1.414 * p.gain, gr = Math.sin(a) * 1.414 * p.gain, off = p.at || 0; for (let i = 0; i < p.audio.length && i + off < len; i++) { const x = p.audio[i]; l[i + off] += x * gl; r[i + off] += x * gr; send[i + off] += x * p.gain * (p.wet ?? 1); } }
+    const D = [1031, 1327, 1523, 1801].map(d => ({ b: new Float32Array(d), i: 0, lp: 0 })), pre = new Float32Array(480); let pi = 0; const g = .79;
+    for (let i = 0; i < len; i++) {
+      const x = pre[pi]; pre[pi] = send[i]; pi = (pi + 1) % 480;
+      const o = D.map(d => d.b[d.i]), sum = (o[0] + o[1] + o[2] + o[3]) * .5;
+      for (let k = 0; k < 4; k++) { const d = D[k]; d.lp += .42 * ((o[k] - sum) * g + x * .5 - d.lp); d.b[d.i] = d.lp; d.i = (d.i + 1) % d.b.length; }
+      l[i] += .34 * (o[0] - o[2] * .8 + o[3] * .3); r[i] += .34 * (o[1] - o[3] * .8 + o[2] * .3);
+    }
+    return [l, r];
+  };
+
+  // The whole song as one singer (or two) had it.
+  // voices: [{lines, style, part, pan, gain}], common: {beat, tonic, flatSix, major, sea, wind}
+  LV.song = function* (voices, c, range = [0, 72]) {
+    const lead = .35, pad = c.pad || 0, len = Math.ceil(((range[1] - range[0]) * c.beat + lead + pad + 2.2) * SR), parts = [], marks = [];
+    for (const [vi, v] of voices.entries()) {
+      const { notes } = T.lay(v.lines, v.style, v.part);
+      const r = yield* LV.singing(notes, { ...v.style, beat: c.beat, tonic: v.tonic ?? c.tonic, flatSix: c.flatSix, from: range[0], to: range[1], pad, pickup: c.pickup });
+      parts.push({ audio: r.audio, pan: v.pan || 0, gain: v.gain ?? 1 }); r.marks.forEach(m => marks.push({ ...m, v: vi })); yield;
+    }
+    const str = new Float32Array(len), roots = T.roots(c.major), home = c.tonic % 12 + 36 + (c.tonic % 12 < 3 ? 12 : 0);
+    if (c.string !== 0) for (let b = Math.ceil(range[0] / 3); b * 3 < range[1]; b++) {
+      const t = lead + pad + (b * 3 - range[0]) * c.beat, m = home + T.semis(roots[b], c.flatSix);
+      LV.pluck(str, t, m, .1); LV.pluck(str, t + 2 * c.beat, m + 7 + (T.semis(roots[b] + 4, c.flatSix) - T.semis(roots[b], c.flatSix) - 7), .05, 1.8);
+    }
+    parts.push({ audio: str, pan: -.15, gain: c.string ?? 1, wet: .7 }); yield;
+    parts.push({ audio: LV.air(len, { sea: c.sea || 0, wind: c.wind || 0 }, 7), gain: 1, wet: 0 });
+    const [l, r] = LV.mix(parts, len); yield;
+    for (let i = 0; i < 1200 && i < len; i++) { const g = i / 1200; l[i] *= g; r[i] *= g; }
+    for (let i = 0; i < 14000 && i < len; i++) { const g = i / 14000; l[len - 1 - i] *= g; r[len - 1 - i] *= g; }
+    return { l, r, marks: marks.sort((a, b) => a.a - b.a), lead: lead + pad, dur: len / SR };
+  };
+  LV.run = g => { let x; do x = g.next(); while (!x.done); return x.value; };
+}
+
+
+// ===== scene.js =====
+// What you can see from the door. One picture, a thousand years, one long night from dusk to dawn.
+const LP = {};
+{
+  const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+  const key = (ks, y) => { let i = 0; while (i < ks.length - 2 && y > ks[i + 1][0]) i++; const [a, ca] = ks[i], [b, cb] = ks[i + 1]; return mix(ca, cb, (y - a) / (b - a)); };
+  LP.mix = mix;
+  const TOP = [[0, '#cf6f64'], [110, '#8a4d68'], [260, '#34405f'], [430, '#152c44'], [650, '#0f2536'], [840, '#16364a'], [940, '#3d6577'], [1000, '#86adb6']];
+  const LOW = [[0, '#f9c592'], [110, '#e58d74'], [260, '#7d6b86'], [430, '#2f5566'], [650, '#1f4753'], [840, '#3c6d78'], [940, '#b99c98'], [1000, '#f8d0b6']];
+  const SEA = [[0, '#a7605f'], [110, '#744a63'], [260, '#2f4460'], [430, '#173a4c'], [650, '#123340'], [840, '#1f4f5e'], [940, '#557d88'], [1000, '#9dbfc0']];
+  const LAND = [[0, '#6e3a3f'], [110, '#4c2d40'], [260, '#252b40'], [430, '#12232f'], [650, '#0d1d26'], [840, '#13303a'], [940, '#2b4a52'], [1000, '#54706e']];
+  const WALL = [[0, '#57282f'], [130, '#46232f'], [300, '#2b2433'], [460, '#1c2a33'], [700, '#182c33'], [880, '#1d3339'], [1000, '#33393f']];
+  LP.wall = y => key(WALL, y);
+  LP.sky = y => [key(TOP, y), key(LOW, y)];
+  const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const f = n => +n.toFixed(1);
+  const SHAWL = ['#e9b44c', '#d8574a', '#f1e3d3', '#7fb7a6', '#c98bb0', '#e0803f', '#9db4d6', '#b9c46a'];
+
+  // o: {year, side:'both'|'hill'|'shore', n: singer number, male, asleep: 0..1, w, h, id, figure}
+  LP.draw = o => {
+    const { year: y, side, w, h, id = 'v' } = o, S = Math.min(w, h * .8) / 100;
+    const top = key(TOP, y), low = key(LOW, y), sea = key(SEA, y), land = key(LAND, y);
+    const night = Math.max(0, Math.min(1, (y - 90) / 200)) * Math.max(0, Math.min(1, (985 - y) / 110));
+    // the opening in the wall
+    const jw = Math.max(5, w * .055), lint = Math.max(8, h * .06), step = Math.max(10, h * .075);
+    const x0 = jw, x1 = w - jw, y0 = lint, y1 = h - step, W = x1 - x0, H = y1 - y0;
+    const X = u => f(x0 + W * u), Y = v => f(y0 + H * v);
+    let g = `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="url(#${id}s)"/>`;
+    // stars turn slowly round a point up and to the left
+    if (night > .02) {
+      let st = ''; const turn = y / 1000 * 1.9;
+      for (let i = 0; i < 110; i++) { const a = rnd(i) * 6.283 + turn, r = .08 + 1.25 * Math.sqrt(rnd(i + 90)), sx = .3 + r * Math.cos(a) * 1.1, sy = .1 + r * Math.sin(a) * .75; if (sx < 0 || sx > 1 || sy < 0 || sy > .5) continue; st += `<circle cx="${X(sx)}" cy="${Y(sy)}" r="${f(S * (.22 + .42 * rnd(i + 40) ** 2))}" opacity="${f(.35 + .6 * rnd(i + 7))}"/>`; }
+      g += `<g fill="#fff4e2" opacity="${f(night)}">${st}</g>`;
+    }
+    // the moon crosses once
+    const m = (y - 210) / 640;
+    if (m > -.12 && m < 1.12) {
+      const mx = 1.05 - 1.05 * m, my = .42 - .32 * Math.sin(Math.PI * Math.max(0, Math.min(1, m))), r = S * 6.4;
+      g += `<circle cx="${X(mx)}" cy="${Y(my)}" r="${f(r)}" fill="#fbeed7"/><circle cx="${f(+X(mx) + r * .42)}" cy="${f(+Y(my) - r * .12)}" r="${f(r * .86)}" fill="${mix(top, low, my * 1.6)}"/>`;
+    }
+    const hz = .52; // horizon
+    const lamp = (u, v, s, on = 1, refl = 0) => {
+      const c = '#ffe2a0'; let q = '';
+      if (refl) for (let k = 0; k < 4; k++) q += `<rect x="${f(+X(u) - s * (1 - k * .16))}" y="${f(+Y(v) + s * (2.6 + k * 2.1))}" width="${f(2 * s * (1 - k * .16))}" height="${f(s * .7)}" rx="${f(s * .35)}" fill="${c}" opacity="${f((.62 - k * .13) * on)}"/>`;
+      return `<circle cx="${X(u)}" cy="${Y(v)}" r="${f(s * 3)}" fill="${c}" opacity="${f(.17 * on)}"/><circle cx="${X(u)}" cy="${Y(v)}" r="${f(s)}" fill="${c}" opacity="${on}"/>` + q;
+    };
+    const boat = (u, v, s, lit = 1, refl = 1) => {
+      const x = +X(u), yy = +Y(v), d = land;
+      return `<path d="M${f(x - 5.2 * s)} ${f(yy)}h${f(10.4 * s)}l${f(-2 * s)} ${f(2.3 * s)}h${f(-6.6 * s)}z" fill="${d}"/><path d="M${f(x)} ${f(yy)}v${f(-9 * s)}" stroke="${d}" stroke-width="${f(.7 * s)}"/>` + (lit ? lamp((x - x0) / W, (yy - 9.6 * s - y0) / H, 1.25 * s, 1, 0) + (refl ? Array.from({ length: 4 }, (_, k) => `<rect x="${f(x - s * (1.5 - k * .25))}" y="${f(yy + s * (3.6 + k * 2))}" width="${f(2 * s * (1.5 - k * .25))}" height="${f(s * .75)}" rx="${f(s * .4)}" fill="#ffe2a0" opacity="${f(.6 - k * .13)}"/>`).join('') : '') : '');
+    };
+
+    if (side === 'hill') {
+      const pale = mix(low, '#ffffff', .1), far = mix(land, low, .55), mid = mix(land, low, .28);
+      g += `<path d="M${X(0)} ${Y(.5)}L${X(.16)} ${Y(.42)}Q${X(.24)} ${Y(.38)} ${X(.34)} ${Y(.45)}T${X(.62)} ${Y(.4)}Q${X(.76)} ${Y(.33)} ${X(1)} ${Y(.45)}V${Y(.75)}H${X(0)}z" fill="${far}"/>`;
+      // the valley full of fog, which people here call the sea
+      const fog = mix(mix(sea, '#f3e9e2', .52), low, .18), lift = .02 * Math.sin(y / 37);
+      const wave = (v, c, op, k) => `<path d="M${X(0)} ${Y(v)}${[0, 1, 2, 3].map(i => `q${f(W * .125)} ${f(-H * .022 * ((i + k) % 2 ? 1 : -.7))} ${f(W * .25)} 0`).join('')}V${Y(.86)}H${X(0)}z" fill="${c}" opacity="${op}"/>`;
+      g += `<path d="M${X(0)} ${Y(.58)}Q${X(.12)} ${Y(.46)} ${X(.3)} ${Y(.56)}L${X(.42)} ${Y(.66)}H${X(0)}z" fill="${mid}"/>`;
+      g += wave(.535 + lift, fog, .5, 0) + `<path d="M${X(.6)} ${Y(.7)}Q${X(.78)} ${Y(.47)} ${X(1)} ${Y(.53)}V${Y(.75)}z" fill="${mid}"/>` + wave(.585 + lift, fog, .75, 1) + wave(.635 + lift, mix(fog, '#ffffff', .14), .95, 0);
+      // the near slope, a stone wall, and whoever is coming in
+      g += `<path d="M${X(0)} ${Y(.8)}Q${X(.45)} ${Y(.68)} ${X(1)} ${Y(.74)}V${Y(1)}H${X(0)}z" fill="${land}"/>`;
+      const slope = u => .8 - .245 * u * (1 - u) * 1.35 - .06 * u + .012;
+      const ewes = y >= 470 ? 4 : y >= 430 ? 2 : 0, wool = mix(mix('#f4eadf', land, .22), sea, .15), dark = mix(land, '#000000', .25);
+      const ewe = (u, s, lame) => { const x = +X(u), yy = +Y(slope(u)) + s * (lame ? 1.4 : 0); return `<g transform="translate(${f(x)} ${f(yy)}) scale(${f(s * 10) / 10})${lame ? ' rotate(5)' : ''}"><path d="M-3.4 0v4.2M-1.6 .5v4M2 .5v4M3.6 0${lame ? 'l-1 2.6' : 'v4.2'}" stroke="${dark}" stroke-width="1"/><path d="M-5.4 -1.4c-.6-2.4 1.2-3.8 2.7-3.5 .8-1.3 3-1.4 3.8-.2 1.7-.7 3.9.4 3.8 2.5 .9 1.6-.4 3.4-2.2 3.2-1.2 1-3 .8-3.7.1-1.3.8-4 .4-4.4-2.1z" fill="${wool}"/><path d="M-5 -3.9q-1.4-1.4-2.9-.4-1.8 1.4-1.4 2.6 1.6 1 3.2.2z" fill="${dark}"/></g>`; };
+      const u0 = .56;
+      for (let i = 0; i < ewes; i++) g += ewe(u0 + i * .115, S * .92, false);
+      if (y >= 640) g += ewe(.985, S * .86, true);
+      if (y >= 455) { // a dry stone wall
+        const c1 = mix(land, low, .24), c2 = mix(land, low, .1); let q = '';
+        for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { const a = .4 + (i + (r % 2) * .5 + rnd(i + r * 9) * .16) * .075, v = .905 - (a - .4) * .035 + r * .031; q += `<rect x="${X(a)}" y="${Y(v)}" width="${f(W * .068)}" height="${f(H * .026)}" rx="${f(S * .9)}" fill="${rnd(i * 3 + r) > .5 ? c1 : c2}"/>`; }
+        g += q;
+      }
+    } else {
+      const u = side === 'shore' ? Math.max(0, Math.min(1, (y - 400) / 330)) : 0; // how far the sea has gone out for good
+      const shoreLine = .74 - u * .185;
+      g += `<path d="M${X(.0)} ${Y(hz)}V${Y(.455)}Q${X(.1)} ${Y(.43)} ${X(.2)} ${Y(.47)}T${X(.42)} ${Y(hz)}z" fill="${mix(land, low, .45)}"/>`;
+      g += `<rect x="${x0}" y="${Y(hz)}" width="${f(W)}" height="${f(H * .5)}" fill="${sea}"/>`;
+      for (let i = 0; i < 9; i++) { const v = hz + .015 + .021 * i * (1 + i * .03); if (v > shoreLine) break; const a = rnd(i + 3 + Math.floor(y / 60)) * .6; g += `<rect x="${X(a)}" y="${Y(v)}" width="${f(W * (.12 + .22 * rnd(i + 21)))}" height="${f(S * .55)}" fill="${low}" opacity="${f(.5 - i * .03)}"/>`; }
+      const boats = side !== 'shore' || y < 610;
+      if (boats) { // four come in; one is late
+        g += boat(.93, hz + .018, S * .38, 1, 0);
+        [[.38, .6, .62], [.55, .635, .78], [.73, .605, .7], [.88, .66, .92]].forEach(([a, b, s]) => { g += boat(a, Math.min(b, shoreLine - .035) - u * .05, S * s * (1 - u * .45)); });
+      }
+      const sand = mix(land, low, .3 - .1 * u);
+      g += `<path d="M${X(0)} ${Y(shoreLine)}Q${X(.35)} ${Y(shoreLine - .025)} ${X(.6)} ${Y(shoreLine + .012)}T${X(1)} ${Y(shoreLine)}V${Y(1)}H${X(0)}z" fill="${sand}"/>`;
+      if (u < .35) { // salt pans, and salt raked into heaps
+        const sk = mix(low, top, .25), o1 = 1 - u / .35;
+        const pan = (a, b, c, d, v, z) => `<path d="M${X(a)} ${Y(v)}L${X(b)} ${Y(v)}L${X(d)} ${Y(z)}L${X(c)} ${Y(z)}z" fill="${sk}" opacity="${f(.85 * o1)}"/>`;
+        g += pan(.42, .62, .36, .62, .79, .855) + pan(.66, .88, .67, .95, .79, .855) + pan(.33, .61, .25, .61, .885, .985) + pan(.67, .97, .68, 1.08, .885, .985);
+        const heap = (a, v, s) => `<path d="M${f(+X(a) - 6 * s)} ${Y(v)}Q${f(+X(a) - 2 * s)} ${f(+Y(v) - 7.4 * s)} ${X(a)} ${f(+Y(v) - 7.6 * s)}Q${f(+X(a) + 2.4 * s)} ${f(+Y(v) - 7 * s)} ${f(+X(a) + 6 * s)} ${Y(v)}z" fill="${mix('#fff6ee', land, night * .3)}"/><path d="M${X(a)} ${f(+Y(v) - 7.6 * s)}Q${f(+X(a) + 2.4 * s)} ${f(+Y(v) - 7 * s)} ${f(+X(a) + 6 * s)} ${Y(v)}H${f(+X(a) + 1 * s)}z" fill="${land}" opacity=".28"/>`;
+        g += `<g opacity="${f(o1)}">` + heap(.64, .8, S * .62) + heap(.93, .87, S * .95) + heap(.645, .9, S * .8) + '</g>';
+      }
+      if (side === 'shore' && y >= 610) { // the street that grew where the water was
+        const o2 = Math.min(1, .55 + (y - 610) / 90), hs = mix(land, low, .1), roof = mix(land, '#000000', .18);
+        const lit = side === 'shore' ? (y < 640 ? 5 : Math.max(1, 5 - Math.floor((y - 640) / 80))) : 5;
+        const H1 = [[.36, .115, .52, .66], [.49, .1, .545, .665], [.615, .09, .56, .665], [.72, .125, .53, .68], [.865, .15, .47, .7]];
+        const order = [4, 1, 3, 2, 0]; // the order in which the windows go dark, last one stays
+        g += `<g opacity="${f(o2)}">`;
+        H1.forEach(([a, ww, t, b], i) => { g += `<path d="M${X(a)} ${Y(b + .05)}V${Y(t + .05)}L${X(a + ww / 2)} ${Y(t)}L${X(a + ww)} ${Y(t + .05)}V${Y(b + .05)}z" fill="${hs}"/><path d="M${X(a - .012)} ${Y(t + .056)}L${X(a + ww / 2)} ${Y(t - .008)}L${X(a + ww + .012)} ${Y(t + .056)}l${f(-W * .012)} ${f(H * .012)}L${X(a + ww / 2)} ${Y(t + .016)}L${X(a)} ${Y(t + .066)}z" fill="${roof}"/>`; });
+        H1.forEach(([a, ww, t, b], i) => { const on = order.indexOf(i) >= 5 - lit, wx = +X(a + ww / 2), wy = +Y((t + b) / 2 + .035), q = S * 1.7; g += on ? `<circle cx="${f(wx)}" cy="${f(wy)}" r="${f(q * 2.6)}" fill="#ffe2a0" opacity=".16"/><rect x="${f(wx - q)}" y="${f(wy - q * 1.2)}" width="${f(q * 2)}" height="${f(q * 2.4)}" fill="#ffe2a0"/><path d="M${f(wx)} ${f(wy - q * 1.2)}v${f(q * 2.4)}M${f(wx - q)} ${f(wy)}h${f(q * 2)}" stroke="${hs}" stroke-width="${f(q * .28)}"/>` : `<rect x="${f(wx - q)}" y="${f(wy - q * 1.2)}" width="${f(q * 2)}" height="${f(q * 2.4)}" fill="${roof}"/>`; });
+        g += `</g><path d="M${X(.36)} ${Y(1)}Q${X(.5)} ${Y(.8)} ${X(.47)} ${Y(.72)}L${X(.93)} ${Y(.745)}Q${X(.84)} ${Y(.85)} ${X(1)} ${Y(.95)}V${Y(1)}z" fill="${mix(sand, low, .16)}" opacity="${f(o2)}"/>`;
+        for (let i = 0; i < 16; i++) { const a = .3 + .7 * rnd(i + 60), v = .78 + .2 * rnd(i + 80); if (a > .42 && a < .88) continue; g += `<path d="M${X(a)} ${Y(v)}q${f(-S)} ${f(-3 * S)} ${f(-1.6 * S)} ${f(-4 * S)}M${X(a)} ${Y(v)}q${f(.4 * S)} ${f(-3 * S)} ${f(1.4 * S)} ${f(-4.4 * S)}" stroke="${land}" stroke-width="${f(.7 * S)}" fill="none" opacity="${f(o2)}"/>`; }
+      }
+    }
+
+    // someone on the step with a child over one shoulder
+    let fig = '';
+    if (o.figure !== false) {
+      const s = S * (o.big || 1), bx = +X(.2), by = y1 + step * .28, sh = SHAWL[(o.n * 5 + ({ hill: 3, shore: 6 }[o.from || side] || 0)) % SHAWL.length], cl = mix(sh, land, .12 + .3 * night), dk = mix(cl, land, .4), hair = mix(['#2a1a18', '#4a2c22', '#6d6058', '#1d1a22'][(o.n * 7) % 4], land, .25), skin = mix(['#c98f6c', '#a86e4e', '#d8a27e'][o.n % 3], land, .1 + .25 * night);
+      const a = o.asleep || 0, up = mix(cl, '#ffffff', .22);
+      fig += `<g transform="translate(${f(bx)} ${f(by)}) scale(${f(s * 100) / 100})">`
+        + `<path d="M-17 0C-18-14-15-25-9-31 -5-34 5-34 9-31 15-25 19-13 18 0z" fill="${cl}"/><path d="M4-33C12-31 19-14 18 0H7C10-10 9-24 4-33z" fill="${dk}"/>`
+        + (o.male ? `<circle cx="0" cy="-40" r="6.6" fill="${hair}"/><path d="M-6.2-41.4Q0-51 6.2-41.4Q0-39.6-6.2-41.4z" fill="${dk}"/><path d="M-8.4-41.2Q0-38.4 8.4-41.2Q0-43-8.4-41.2z" fill="${dk}"/>`
+          : o.n % 3 === 0 ? `<path d="M-7.6-33.5C-9.6-42-6-48.6 0-48.6S9.6-42 7.6-33.5Q0-30.6-7.6-33.5z" fill="${cl}"/><path d="M2-48.3C8-47.4 9.4-41 7.6-33.5Q5.6-32.6 3-32.2 6.4-40 2-48.3z" fill="${dk}"/>`
+          : `<path d="M-3-35h6v4h-6z" fill="${skin}"/><circle cx="0" cy="-41" r="6.7" fill="${hair}"/><circle cx="${o.n % 2 ? 0 : 1}" cy="${o.n % 2 ? -48.6 : -36.5}" r="${o.n % 2 ? 3.3 : 3.6}" fill="${mix(hair, '#ffffff', .06)}"/>`)
+        // the child: a round head on the shoulder, looking back at us until it sleeps
+        + `<g transform="translate(9.6 ${f(-35.2 + a * 1.4)}) rotate(${f(10 + a * 16)})"><path d="M-6.4 3.4Q0-1 6.6 3.8 8 9 5 12H-4.6Q-8 8-6.4 3.4z" fill="${up}"/><circle cx="0" cy="-1" r="5.3" fill="${skin}"/><path d="M-5.3-1.6A5.3 5.3 0 0 1 5.3-1.6Q2.6-4.8-.4-4.2-3.4-4.4-5.3-1.6z" fill="${hair}"/>`
+        + (a < .5 ? `<circle cx="-1.9" cy="0" r=".75" fill="#20151a"/><circle cx="2" cy="0" r=".75" fill="#20151a"/>` : `<path d="M-3-.1q1.1 1 2.2 0M.9-.1q1.1 1 2.2 0" stroke="#20151a" stroke-width=".6" fill="none" stroke-linecap="round"/>`)
+        + `</g></g>`;
+      if (o.two) { // the other sister, for as long as there are two of them
+        const c2 = mix('#7fb7a6', land, .12 + .3 * night), d2 = mix(c2, land, .4);
+        fig += `<g transform="translate(${f(+X(.66))} ${f(by)}) scale(${f(-s * 100) / 100} ${f(s * 100) / 100})"><path d="M-17 0C-18-14-15-25-9-31 -5-34 5-34 9-31 15-25 19-13 18 0z" fill="${c2}"/><path d="M-9-31C-15-25-18-14-17 0H-7C-10-10-10-22-9-31z" fill="${d2}"/><path d="M-3-35h6v4h-6z" fill="${skin}"/><circle cx="0" cy="-41" r="6.7" fill="${hair}"/><path d="M-3-40Q-1-28 -3.4-18Q0-14 3-18Q2-30 5-38z" fill="${hair}"/></g>`;
+      }
+    }
+    // stones round the door, lit from outside
+    const wall = key(WALL, y), edge = mix(wall, low, .34), dim = mix(wall, low, .14), stone = mix(wall, low, .22);
+    let fr = `<path d="M0 ${f(y0)}L${f(x0)} ${f(y0)}V${f(y1)}L0 ${f(h - step * .35)}z" fill="${dim}"/><path d="M${w} ${f(y0)}L${f(x1)} ${f(y0)}V${f(y1)}L${w} ${f(h - step * .35)}z" fill="${edge}"/>`
+      + `<path d="M${f(-w * .0)} ${f(lint * .12)}Q${f(w * .3)} 0 ${f(w * .62)} ${f(lint * .1)}T${w} ${f(lint * .05)}V${f(y0)}H0z" fill="${stone}"/><path d="M0 ${f(y0 - 1.2)}H${w}V${f(y0 + .6)}H0z" fill="${mix(wall, '#000000', .25)}"/>`
+      + `<path d="M${f(x0)} ${f(y1)}H${f(x1)}L${w} ${f(h - step * .35)}V${f(h)}H0V${f(h - step * .35)}z" fill="${mix(wall, low, .42)}"/><path d="M0 ${f(h - step * .35)}H${w}V${f(h)}H0z" fill="${stone}"/>`;
+    // the white line on the step: salt here, frost there
+    let line = ''; const nL = 34; for (let i = 0; i < nL; i++) { const a = (i + rnd(i) * .8) / nL; line += `<circle cx="${f(x0 - jw * .3 + a * (W + jw * .6))}" cy="${f(y1 + step * (.24 + .1 * rnd(i + 5)))}" r="${f(S * (.5 + .75 * rnd(i + 9)))}"/>`; }
+    fr += `<g fill="#fffaf3" opacity="${f(side === 'hill' && y < 440 ? .25 : .9)}">${line}</g>`;
+    return `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2=".62"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient><clipPath id="${id}c"><rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}"/></clipPath></defs><g clip-path="url(#${id}c)">${g}</g>${fr}${fig}`;
+  };
+}
+
+
+// ===== main.js =====
+// The page itself.
+{
+  const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const cap = s => s[0].toUpperCase() + s.slice(1), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let side = 'hill', n = 1, asleep = 0;
+  const states = () => LS.states(side), cur = () => states()[n - 1];
+
+  // ── Pictures ─────────────────────────────────────────────────────────────
+  const door = (el, w, h, o) => { el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.alt)}">${LP.draw({ w, h, ...o })}</svg>`; };
+  const view = st => { const s = st.singer; return s.branch === 'hill' ? (s.year < 640 ? 'a valley full of fog' : 'ewes coming in over a foggy valley, one of them lame') : s.branch === 'shore' && s.year >= 610 ? 'a street of houses, its windows going dark' : 'four boats with lamps coming in, and one far out'; };
+  const picture = () => { const st = cur(), s = st.singer; door($('d1'), 300, 480, { year: s.year, side: s.branch, n: s.n, male: s.male, two: s.n === 16, asleep, id: 'a', alt: `${s.n === 16 ? 'Two sisters sit in a doorway with a child.' : 'Someone sits in a doorway with a child on one shoulder.'} Outside: ${view(st)}.` }); };
+  const opening = a => door($('d0'), 440, 387, { year: 0, side: 'both', n: 1, asleep: a, id: 'o', big: 1.25, alt: 'A woman sits in a doorway at dusk with a child on her shoulder. Outside are salt heaps and four boats with lamps, and one far out.' });
+  const pair = a => {
+    door($('d2'), 300, 405, { year: 985, side: 'shore', from: 'hill', n: 40, asleep: a, id: 'l', alt: 'The woman from the hills sits at one door with her child.' });
+    door($('d3'), 300, 405, { year: 985, side: 'shore', n: 40, asleep: a, id: 'r', alt: 'On the other side of the wall, a woman of the shore sits at hers.' });
+  };
+
+  // ── The thread that forks ────────────────────────────────────────────────
+  const thread = () => {
+    const el = $('ts'), W = $('th').clientWidth || 350, pad = 22, X = i => pad + (W - 2 * pad) * (i - 1) / 39, mid = 37, up = 20, dn = 54;
+    const yOf = (i, b) => (i <= 16 ? mid : mid + ((b === 'hill' ? up : dn) - mid) * Math.min(1, (i - 16) / 4) ** .8);
+    const path = b => { let d = `M${X(1)} ${mid}L${X(16)} ${mid}`; for (let i = 16.5; i <= 40; i += .5) d += `L${X(i).toFixed(1)} ${yOf(i, b).toFixed(1)}`; return d; };
+    const other = side === 'hill' ? 'shore' : 'hill';
+    let dots = '';
+    for (const b of [other, side]) for (const e of LD.EVENTS) if (e.branch === b || (e.branch === 'both' && b === side)) dots += `<circle cx="${X(e.at).toFixed(1)}" cy="${yOf(e.at, b).toFixed(1)}" r="3.6" fill="${b === side ? '#ffdf9a' : '#ffffff66'}"/>`;
+    el.innerHTML = `<path d="${path(other)}" fill="none" stroke="#ffffff55" stroke-width="2"/><path d="${path(side)}" fill="none" stroke="#fff4e8" stroke-width="3"/>${dots}`
+      + `<circle cx="${X(n).toFixed(1)}" cy="${yOf(n, side).toFixed(1)}" r="16" fill="#ffdf9a" opacity=".28"/><circle cx="${X(n).toFixed(1)}" cy="${yOf(n, side).toFixed(1)}" r="9" fill="#ffdf9a"/>`;
+  };
+
+  // ── The song on the page ─────────────────────────────────────────────────
+  const line = (l, li) => { const words = l.map((t, i) => `<button class="w${t.changed ? ' new' : ''}${t.id === 'hum' ? ' gone' : ''}" data-l="${li}" data-i="${i}">${esc(t.text)}${LD.PUNCT[li][i] || ''}</button>`); return words.join(''); };
+  const examples = (law, st) => {
+    const out = [], b = st.singer.branch;
+    const add = (id) => { const w = LD.WORDS[id]; if (!w) return; const a = LL.write(LL.at(w[0], b, law.year - 1)), z = LL.write(LL.at(w[0], b, law.year)); if (a !== z && !out.some(o => o[0] === a)) out.push([a, z]); };
+    st.lines.flat().forEach(t => add(t.id)); if (!out.length) Object.keys(LD.WORDS).forEach(id => out.length < 1 && add(id));
+    return out.slice(0, 3);
+  };
+  const note = st => {
+    const ps = st.events.map(e => `<p>${esc(e.note).replace(/^([^.]+\.)/, '<b>$1</b>')}</p>`);
+    for (const l of st.laws) ps.push(st.events.length ? `<p>Also, ${esc(l.name)}.</p>` : `<p><b>${esc(cap(l.name))}.</b> ${examples(l, st).map(([a, z]) => `${esc(cap(a))} is now ${esc(z)}`).join('. ')}.</p>`);
+    if (!ps.length) ps.push(`<p>${st.singer.n === 1 ? 'This is how it was the first time. Drag the thread below to hand it on.' : st.singer.n === 16 ? 'Two parts, a third apart. This is the last time they are sung together.' : 'Handed on without a change.'}</p>`);
+    if (st.singer.n === 40) ps.push(st.singer.branch === 'shore' ? '<p>Dwira is what a thousand years have made of Dosira.</p>' : '<p>Tlim was nobody’s name until somebody misheard it.</p>', `<p><a href="#meet" style="color:var(--lamp)">In year 1000 the two songs meet</a></p>`);
+    return ps.join('');
+  };
+  const draw = () => {
+    const st = cur(), s = st.singer;
+    $('song').style.setProperty('--wall', LP.wall(s.year));
+    $('yr').textContent = `Year ${s.year}`; $('nm').textContent = LS.name(s); $('sy').textContent = s.says;
+    $('ln').innerHTML = st.lines.map((l, li) => `<div class="line" data-n="${li}"><div class="words" lang="art-x-old">${line(l, li)}</div><div class="sense${st.senseChanged.includes(li) ? ' new' : ''}">${esc(st.sense[li])}</div></div>`).join('');
+    $('nt').innerHTML = note(st);
+    $('gen').value = n; $('gen').setAttribute('aria-valuetext', `Singer ${n}, ${LS.name(s)}, year ${s.year}`);
+    $('bh').setAttribute('aria-pressed', side === 'hill'); $('bs').setAttribute('aria-pressed', side === 'shore');
+    picture(); thread();
+  };
+  const goTo = (k, keep) => { k = Math.max(1, Math.min(40, k)); if (k === n && !keep) return; n = k; if (!keep) { stop(); asleep = 0; } draw(); };
+
+  const caption = (li, hit) => { const st = LS.states('hill')[0]; $('cap').innerHTML = `<div class="words" lang="art-x-old">${st.lines[li].map((t, i) => `<span class="${hit && hit.has(`0-${li}-${i}`) ? 'lit' : ''}">${esc(t.text)}${LD.PUNCT[li][i] || ''}</span>`).join('')}</div><div class="sense">${esc(st.sense[li])}</div>`; };
+
+  // ── Sound ────────────────────────────────────────────────────────────────
+  let ctx = null, live = false, job = 0, nodes = [], raf = 0, active = null;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const wake = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+    try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume?.()?.catch?.(() => {}); } catch { ctx = null; }
+  };
+  const now = () => (live ? ctx.currentTime : performance.now() / 1000); // live is settled once, at the start of each song
+  const build = async (gen, me) => { let x; do { x = gen.next(); await wait(0); if (me !== job) return null; } while (!x.done); return x.value; };
+  const start = (o, at, gain = 1.35) => {
+    if (!live) return;
+    const b = ctx.createBuffer(2, o.l.length, LV.SR); b.getChannelData(0).set(o.l); b.getChannelData(1).set(o.r);
+    const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = gain; s.buffer = b; s.connect(g).connect(ctx.destination); s.start(Math.max(ctx.currentTime, at)); nodes.push({ s, g });
+  };
+  const label = (b, on) => { if (!b) return; b.dataset.t ||= b.lastElementChild.textContent; if (on) b.dataset.on = 1; else delete b.dataset.on; b.lastElementChild.textContent = on ? 'Stop' : b.dataset.t; };
+  const unlight = () => { document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); document.querySelectorAll('.now').forEach(e => e.classList.remove('now')); $('ln').classList.remove('hush'); };
+  function stop() {
+    job++; cancelAnimationFrame(raf);
+    for (const { s, g } of nodes) try { g.gain.setTargetAtTime(0, ctx.currentTime, .06); s.stop(ctx.currentTime + .4); } catch {}
+    nodes = []; label(active, false); active = null; unlight();
+  }
+  const begin = b => { const same = active === b; stop(); if (same) return 0; wake(); active = b; label(b, true); return ++job; };
+  const settle = async () => { for (let i = 0; i < 60 && ctx && ctx.state !== 'running'; i++) await wait(25); live = !!ctx && ctx.state === 'running'; }; // a moment for the phone to allow sound
+  const light = (marks, t, on) => { const hit = new Set(); let li = -1; for (const m of marks) if (t >= m.a && t < m.b) { hit.add(`${m.v}-${m.line}-${m.tok}`); li = m.line; } on(hit, li); };
+  const world = s => ({ sea: s.branch === 'hill' ? 0 : s.branch === 'shore' ? Math.max(.12, 1 - (s.year - 400) / 260) : 1, wind: s.branch === 'hill' ? .9 : 0 });
+  const parts = st => { const y = LT.style(st.singer); return y.part === 'both' ? [{ lines: st.lines, style: y, part: 'low', pan: -.45, gain: .8 }, { lines: st.lines, style: { ...y, seed: 5, size: y.size * 1.05 }, part: 'high', pan: .45, gain: .72 }] : [{ lines: st.lines, style: y, part: y.part }]; };
+
+  // one singer, the whole song. where: 'hero' or 'stage'
+  const sing = async (btn, hero) => {
+    const me = begin(btn); if (!me) return;
+    const st = hero ? LS.states('hill')[0] : cur(), y = LT.style(st.singer);
+    const o = await build(LV.song(parts(st), { ...y, ...world(st.singer) }), me); if (!o) return;
+    await settle(); if (me !== job) return;
+    const t0 = now() + .08; start(o, t0); let was = -1, capKey = '';
+    const tick = () => {
+      if (me !== job) return; const t = now() - t0;
+      light(o.marks, t, (hit, li) => {
+        if (hero) { const key = [li, ...hit].join(); if (li >= 0 && key !== capKey) caption(li, hit), capKey = key; }
+        else { document.querySelectorAll('#ln .w').forEach(w => w.classList.toggle('lit', hit.has(`0-${w.dataset.l}-${w.dataset.i}`))); if (li >= 0) { $('ln').classList.add('hush'); document.querySelectorAll('#ln .line').forEach(l => l.classList.toggle('now', +l.dataset.n === li)); } }
+        const a = t > o.lead + 45 * y.beat ? 1 : 0; if (a !== was) { was = a; if (hero) opening(a); else { asleep = a; picture(); } }
+      });
+      if (t > o.dur) stop(); else raf = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+
+  // each singer sings one line and hands it on
+  const relay = async btn => {
+    const me = begin(btn); if (!me) return;
+    if (n === 40) { n = 1; draw(); } asleep = 0;
+    const chain = states(), beat = .47, first = n, q = []; let t0 = 0;
+    await settle(); if (me !== job) return;
+    const make = async k => {
+      const st = chain[k], li = (k - first + 1) % 6, y = LT.style(st.singer), base = y.part === 'high' ? 55 : 56, p = parts(st).map(v => ({ ...v, tonic: st.singer.male ? 44 : 56 }));
+      const o = await build(LV.song(p, { ...y, ...world(st.singer), beat, tonic: 56, pad: 1.3, pickup: { line: li } }, [li * 12, li * 12 + 12]), me);
+      return o && { o, k, li };
+    };
+    let k = first - 1, at = 0; const span = 12 * beat;
+    const feed = async () => {
+      while (k < 40 && me === job) {
+        if (t0 && at - (now() - t0) > span * 1.6) { await wait(200); continue; }
+        const x = await make(k); if (!x || me !== job) return;
+        if (!t0) t0 = now() + .1 + x.o.lead;
+        if (now() > t0 + at - x.o.lead) at = now() - t0 + x.o.lead + .05; // a slow phone: let the next singer come in late rather than cut off
+        x.at = at; start(x.o, t0 + at - x.o.lead); q.push(x); at += span; k++;
+      }
+    };
+    feed();
+    const tick = () => {
+      if (me !== job) return;
+      if (t0) {
+        const t = now() - t0, x = q.findLast(x => t >= x.at - .7);
+        if (x) {
+          if (x.k + 1 !== n) { n = x.k + 1; draw(); }
+          light(x.o.marks, t - x.at + x.o.lead, hit => { $('ln').classList.add('hush'); document.querySelectorAll('#ln .line').forEach(l => l.classList.toggle('now', +l.dataset.n === x.li)); document.querySelectorAll('#ln .w').forEach(w => w.classList.toggle('lit', hit.has(`0-${w.dataset.l}-${w.dataset.i}`))); });
+        }
+        if (k >= 40 && t > at + 1.5) return stop();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+
+  // both, a thousand years on
+  const both = async btn => {
+    const me = begin(btn); if (!me) return;
+    const a = LS.states('hill')[39], b = LS.states('shore')[39], ya = LT.style(a.singer), yb = LT.style(b.singer), beat = .5;
+    const o = await build(LV.song([{ lines: a.lines, style: { ...ya, flatSix: true }, part: 'low', pan: -.6, gain: .85 }, { lines: b.lines, style: { ...yb, flatSix: true }, part: 'high', pan: .6, gain: .72 }], { beat, tonic: 56, flatSix: true, major: false, sea: .35, wind: 0 }), me); if (!o) return;
+    await settle(); if (me !== job) return;
+    const t0 = now() + .08; start(o, t0); let was = -1;
+    const tick = () => {
+      if (me !== job) return; const t = now() - t0;
+      light(o.marks, t, hit => document.querySelectorAll('#duo [data-k]').forEach(w => w.classList.toggle('lit', hit.has(w.dataset.k))));
+      const s = t > o.lead + 45 * beat ? 1 : 0; if (s !== was) { was = s; pair(s); }
+      if (t > o.dur) stop(); else raf = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+
+  // one word on its own
+  const say = async (form, branch, male) => {
+    stop(); wake(); const me = ++job;
+    const sy = form.split(' ').flatMap(w => LL.syll(w)); let t = 0;
+    const notes = sy.map(s => { const d = s.stress ? 1.7 : .8, x = { syl: { ...s, line: 0, tok: 0 }, t, d, deg: s.stress ? 2 : 0, slur: [], bar: 0 }; t += d; return x; });
+    const r = LV.sing(notes, { beat: .34, tonic: branch === 'shore' ? 59 : 57, size: 1, breath: .7, seed: 3, from: 0, to: t });
+    const [l, rr] = LV.mix([{ audio: r.audio, gain: 1 }], Math.ceil((r.total + .8) * LV.SR));
+    await settle(); if (me === job) start({ l, r: rr }, now());
+  };
+
+  // ── Where a word has been ────────────────────────────────────────────────
+  const history = (li, i) => {
+    const st = cur(), s = st.singer, t = st.lines[li][i], h = LS.slot(side, li, i, s.year), rows = [];
+    h.forEach((x, k) => {
+      if (!k) { rows.push([0, x.form, `“${x.means}”`, 'both']); return; }
+      const b = x.singer.branch;
+      x.laws.forEach((l, j) => { const law = LL.LAWS.find(q => q.id === l.id); rows.push([l.year, l.form, cap(law.name) + '.', b]); });
+      if (x.event) rows.push([x.year, x.form, x.event.note, b]);
+    });
+    const other = side === 'hill' ? 'shore' : 'hill', o = s.branch !== 'both' && LS.states(other).findLast(q => q.singer.year <= s.year + 12), ot = o && o.lines[li][i];
+    $('hs').innerHTML = `<header><div><h2 id="hw">${esc(t.text)}</h2><p>${t.means === 'hummed, not said' ? 'Hummed, not said' : t.means === 'nobody knows' ? 'Nobody knows what it means' : `Means “${esc(t.means)}”`} to ${esc(LS.name(s))}, year ${s.year}.</p></div><button data-close>Close</button></header>`
+      + `<ol>${rows.map(([y, f, why, b]) => `<li><span class="yr">${y}</span><button class="f" data-say="${esc(f)}" data-b="${b}">${esc(LS.show(f))}</button><small>${esc(why)}</small></li>`).join('')}</ol>`
+      + '<p class="yr">Tap a form to hear it.</p>' + (ot ? `<p class="over">In the same place ${other === 'hill' ? 'up in the hills' : 'down on the shore'}, year ${o.singer.year}: <span>${esc(ot.text)}</span>, ${ot.means === 'nobody knows' ? 'which nobody understands' : ot.means === 'hummed, not said' ? 'a hum' : `“${esc(ot.means)}”`}.</p>` : '');
+    const d = $('hist'); d.showModal ? d.showModal() : d.setAttribute('open', ''); d.scrollTop = 0;
+  };
+
+  // ── Lower down ───────────────────────────────────────────────────────────
+  const fillDuo = () => {
+    const a = LS.states('hill')[39], b = LS.states('shore')[39], z = LS.states('hill')[0];
+    // "and" leans on the word after it, so it shares a column
+    const cols = l => { const out = []; let pre = null; l.forEach((t, i) => { if (t.id === 'and') pre = [t, i]; else { out.push(pre ? [pre, [t, i]] : [[t, i]]); pre = null; } }); return out; };
+    $('duo').innerHTML = z.lines.map((l, li) => { const A = cols(a.lines[li]), B = cols(b.lines[li]), Z = cols(l); const cell = (c, v, k) => `<span class="${k}">${c.map(([t, i]) => (v === null ? esc(t.text) : `<span data-k="${v}-${li}-${i}" class="${k}" style="display:inline">${esc(t.text)}</span>`)).join(' ')}</span>`;
+      return `<div class="l"><div class="g">${Z.map((c, i) => `<div class="c">${cell(c, null, 'o')}${cell(A[i], 0, 'h')}${cell(B[i], 1, 's')}</div>`).join('')}</div><div class="m"><span class="h">${esc(a.sense[li])}</span><br><span class="s">${esc(b.sense[li])}</span></div></div>`; }).join('');
+  };
+  const ways = () => {
+    const w = LL.borrow($('word').value);
+    if (!w) { $('ways').innerHTML = '<p>Try a word with some letters from A to Z in it.</p>'; return; }
+    $('ways').innerHTML = ['hill', 'shore'].map(b => { const tr = LL.trace(w, b); return `<div><h3 class="h3${b[0]}">${b === 'hill' ? 'Up in the hills' : 'Down on the shore'}</h3><ol>${tr.map(x => `<li><span class="yr">${x.year}</span><button class="f" data-say="${esc(x.form)}" data-b="${b}">${esc(LL.write(x.form))}</button><small>${esc(x.law ? cap(LL.LAWS.find(l => l.id === x.law).name) + '.' : 'How the first village would have said it.')}</small></li>`).join('')}${tr.length === 1 ? '<li><span class="yr">1000</span><span>Not one law touched it.</span></li>' : ''}</ol></div>`; }).join('');
+  };
+  const fillLaws = () => {
+    const t = { both: 'Before the split', hill: 'In the hills', shore: 'On the shore' };
+    $('laws').innerHTML = ['both', 'hill', 'shore'].map(b => `<div class="law" style="border-top:2px solid"><h3>${t[b]}</h3></div>` + LL.LAWS.filter(l => l.where === b).map(l => {
+      const ex = Object.values(LD.WORDS).map(w => [LL.write(LL.at(w[0], b, l.year - 1)), LL.write(LL.at(w[0], b, l.year)), w[1]]).filter(([a, z]) => a !== z).slice(0, 2);
+      return `<div class="law"><b>${l.year}. ${esc(cap(l.name))}</b><span>${esc(l.says)}</span><span class="ex">${ex.map(([a, z]) => `${esc(a)} to ${esc(z)}`).join(', ')}</span><small>${esc(l.real)}</small></div>`; }).join('')).join('');
+  };
+  const fillDict = () => { $('dict').innerHTML = Object.values(LD.WORDS).filter(w => w[1] !== 'its goose').map(([f, m, later]) => `<tr><td>${esc(m)}</td>${[['both', 0], ['hill', 1000], ['shore', 1000]].map(([b, y]) => `<td>${b === 'shore' && later?.shore?.includes('no longer') ? '' : esc(LL.write(LL.at(f, b, y)))}${later && later[b] && later[b] !== m ? `<small>${esc(later[b])}</small>` : ''}</td>`).join('')}</tr>`).join(''); };
+
+  // ── Hands ────────────────────────────────────────────────────────────────
+  $('p0').onclick = () => sing($('p0'), true);
+  $('p1').onclick = () => sing($('p1'));
+  $('p2').onclick = () => relay($('p2'));
+  $('p3').onclick = () => both($('p3'));
+  $('go').onclick = e => { e.preventDefault(); $('song').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); };
+  const pick = b => { if (side === b) return; side = b; if (active === $('p1') || active === $('p2')) stop(); asleep = 0; draw(); };
+  $('bh').onclick = () => pick('hill'); $('bs').onclick = () => pick('shore');
+  $('gen').addEventListener('input', () => goTo(+$('gen').value));
+  { // drag along the thread; up or down past the fork changes sides
+    const th = $('th'); let down = false;
+    const at = e => { const r = th.getBoundingClientRect(), k = Math.round(1 + 39 * (e.clientX - r.left - 22) / (r.width - 44)), v = (e.clientY - r.top) / r.height; if (e.type === 'pointerdown' && k > 18) { if (v < .4) pick('hill'); else if (v > .6) pick('shore'); } goTo(k); };
+    th.addEventListener('pointerdown', e => { down = true; try { th.setPointerCapture(e.pointerId); } catch {} at(e); });
+    th.addEventListener('pointermove', e => { if (down) at(e); });
+    for (const x of ['pointerup', 'pointercancel']) th.addEventListener(x, () => { down = false; $('gen').focus({ preventScroll: true }); });
+  }
+  $('ln').addEventListener('click', e => { const w = e.target.closest('.w'); if (w) history(+w.dataset.l, +w.dataset.i); });
+  $('hist').addEventListener('click', e => { if (e.target === $('hist') || e.target.closest('[data-close]')) { $('hist').close ? $('hist').close() : $('hist').removeAttribute('open'); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b && b.dataset.say !== 'mm') say(b.dataset.say, b.dataset.b); });
+  $('sf').addEventListener('submit', e => { e.preventDefault(); ways(); $('word').blur(); });
+  const ro = new ResizeObserver(thread); ro.observe($('th'));
+  addEventListener('pagehide', stop);
+
+  const boot = () => { opening(0); caption(0); pair(0); draw(); fillDuo(); ways(); fillLaws(); fillDict(); };
+  boot();
+}
+
+</script>
+</body>
+</html>
