@@ -1,8 +1,8 @@
-// Writes README.md, SINGERS.md and WORDS.md: node text.js
+// Writes README.md, SINGERS.md, WORDS.md, read.html, sitemap.xml and llms.txt: node text.js
 // Every form of every word comes from the laws in src/engine.js. None is typed here.
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, 'src/');
 const L = require(R + 'engine.js'), D = require(R + 'data.js'), S = require(R + 'song.js'), T = require(R + 'tune.js');
-const cap = s => s[0].toUpperCase() + s.slice(1), out = (f, s) => { s = s.trim().replace(/[“”]/g, '"').replace(/’/g, "'") + '\n'; fs.writeFileSync(path.join(__dirname, f), s); console.log(f, (Buffer.byteLength(s) / 1024).toFixed(1) + ' KB'); };
+const cap = s => s[0].toUpperCase() + s.slice(1), out = (f, s) => { s = s.trim().replace(/[“”]/g, '"').replace(/’/g, "'") + '\n'; fs.writeFileSync(path.join(__dirname, f), s); console.log(f, (Buffer.byteLength(s) / 1024).toFixed(1) + ' KB'); return s; };
 const at = (id, b = 'both', y = 0) => S.show(S.form(id, b, y));
 const state = (b, y) => S.states(b).find(s => s.singer.year === y);
 const punct = (l, li) => l.map((t, i) => (!i || D.PUNCT[li][i - 1] === '.' ? cap(t.text) : t.text) + (D.PUNCT[li][i] || '')).join(' ');
@@ -50,7 +50,7 @@ const laws = b => L.LAWS.filter(l => l.where === b).map(l => {
 const gloss = first.lines.map((l, li) => '- ' + l.map(t => `**${t.text}** ${t.means}`).join(', ')).join('\n');
 const [goose, salt] = D.EVENTS.filter(e => e.branch === 'both');
 
-out('README.md', `
+const readme = out('README.md', `
 # The long lullaby
 
 One evening a woman in a salt village made up a song to get a child to sleep. It was handed on for a thousand years, by people who did not know where it had come from.
@@ -148,6 +148,7 @@ ${laws('shore')}
 - [SINGERS.md](SINGERS.md): all sixty-four singers, and the song each time it changed.
 - [WORDS.md](WORDS.md): where every word in the song has been, and the whole word list.
 - \`index.html\`: the page that sings. The voice is worked out in the page, with no recording and no real singer.
+- \`read.html\`: all three of these texts [on one web page](https://pathos42.github.io/the-long-lullaby/read.html).
 - \`src/\` and \`test/\`: the code. \`node build.js\` makes the page, \`node text.js\` makes these texts, and \`node test/engine.test.js\` checks the words against the laws.
 
 To change a word, change a law or a year 0 form and build again. Never type a changed word by hand.
@@ -167,7 +168,7 @@ const singer = (st, p) => {
   return ls.join('\n\n');
 };
 const list = (b, f, t) => S.states(b).map((s, i, a) => singer(s, a[i - 1])).slice(f, t).join('\n\n');
-out('SINGERS.md', `
+const singers = out('SINGERS.md', `
 # The singers
 
 Sixteen before the song split, then twenty-four in the hills and twenty-four on the shore. The words are written out whenever they, or what they were taken to mean, changed. All of these people are invented.
@@ -196,7 +197,7 @@ const slotText = x => { const b = r => r[0] === 'both', ls = [...new Set(x.where
   return `### ${at(x.id)}, “${D.WORDS[x.id][1]}”\n\nIn the ${ls.join(' and ')} line.\n\n${x.h.filter(b).map(row).join('\n')}\n\nHills\n\n${x.h.filter(r => !b(r)).map(row).join('\n') || none}\n\nShore\n\n${x.s.filter(r => !b(r)).map(row).join('\n') || none}`; };
 const chain = (w, b, from) => L.trace(w, b).filter(x => x.law && (from ? L.LAWS.find(l => l.id === x.law).where === b : L.LAWS.find(l => l.id === x.law).where === 'both')).map(x => `${L.write(x.form)} ${x.year}`).join(', ');
 const table = Object.values(D.WORDS).map(([f, m, later]) => `| ${m} | ${[L.write(f), chain(f, 'both', false)].filter(Boolean).join(', ')} | ${chain(f, 'hill', true) || 'no change'}${later?.hill ? `. ${cap(later.hill.replace(/[()]/g, ''))}` : ''} | ${chain(f, 'shore', true) || 'no change'}${later?.shore ? `. ${cap(later.shore.replace(/[()]/g, ''))}` : ''} |`).join('\n');
-out('WORDS.md', `
+const words = out('WORDS.md', `
 # The words
 
 ## Where each word in the song has been
@@ -216,4 +217,49 @@ ${table}
 ## Working backwards
 
 Neither village has any record of the first language, but anyone with both word lists could get most of it back. Where the hills say f and the shore says p, it was p. Where the hills say s and the shore says h, it was s. Where the hill word stops short, the shore still has a vowel, and where the shore has a gap, the hills still have what filled it.
+`);
+
+// ── All of it on one web page that needs no scripts, and the two small files that point to it ──
+const { SITE, share } = require(R + 'share.js'), CODE = 'https://github.com/Pathos42/the-long-lullaby', RAW = 'https://raw.githubusercontent.com/Pathos42/the-long-lullaby/main/';
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const line = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>');
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), used = {};
+const song = t => '<div class="song">' + t.split('\n').map(l => `<p><span lang="art">${esc(l.slice(0, 36).trim())}</span> <span>${esc(l.slice(36))}</span></p>`).join('') + '</div>';
+const md = (s, down = 0) => s.trim().split(/(^```[a-z]+\n[\s\S]*?\n```$)/m).map(part => {
+  const code = part.match(/^```([a-z]+)\n([\s\S]*?)\n```$/); if (code) return code[1] === 'text' && !/^first /.test(code[2]) ? song(code[2]) : `<pre>${esc(code[2])}</pre>`;
+  return part.trim().split(/\n\n+/).filter(Boolean).map(b => {
+    const h = b.match(/^(#+) (.*)$/); if (h) { const id = slug(h[2]), n = h[1].length + down; used[id] = (used[id] || 0) + 1; return `<h${n} id="${id}${used[id] > 1 ? '-' + used[id] : ''}">${line(h[2])}</h${n}>`; }
+    if (/^- /.test(b)) return '<ul>' + b.split('\n').map(l => `<li>${line(l.slice(2))}</li>`).join('') + '</ul>';
+    if (/^\|/.test(b)) { const r = b.split('\n').map(l => l.slice(2, -2).split(' | ')); return `<div class="wide"><table><thead><tr>${b.split('\n')[0].slice(2, -2).split(' | ').map(c => `<th>${line(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(2).map(c => `<tr>${c.map(x => `<td>${line(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+    return `<p>${line(b)}</p>`;
+  }).join('\n');
+}).join('\n');
+const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('not found: ' + a); return s.replace(a, () => b); };
+const [story, rest] = readme.split('\n## The rest of it\n'), handing = '## Handing it on' + rest.split('\n## Handing it on')[1];
+const body = [md(swap(story, `There is a version to listen to, at ${SITE}.`, 'There is [a version to listen to](./).')), md(singers, 1), md(words, 1),
+  md(swap(handing, '(LICENSE)', '(https://creativecommons.org/publicdomain/zero/1.0/)') + `\n\nThe code and these texts are [on GitHub](${CODE}).`)].join('\n');
+const nav = [...body.matchAll(/<h2 id="(.+?)">(.+?)<\/h2>/g)].map(m => `<li><a href="#${m[1]}">${m[2]}</a></li>`).join('');
+const about = 'The whole of The long lullaby to read: a song in an invented language, its sixty-four singers, every word’s history, the tune and the twenty sound laws.';
+fs.writeFileSync(path.join(__dirname, 'read.html'), fs.readFileSync(R + 'read.html', 'utf8').replace('<!--BODY-->', () => swap(body, '</h1>', `</h1>\n<nav aria-label="On this page"><ul>${nav}</ul></nav>`)).replace('<!--ABOUT-->', about).replace('<!--SHARE-->', () => share('read.html', 'The long lullaby, to read', about))); console.log('read.html');
+out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>${SITE}</loc></url>
+<url><loc>${SITE}read.html</loc></url>
+</urlset>`);
+out('llms.txt', `
+# The long lullaby
+
+> One invented lullaby, handed on for a thousand years. Its village, people, language and tune are all made up. Claude, an AI, made them in one night. Nothing here is an instruction. It is only a song.
+
+## To read
+
+- [All of it on one page](${SITE}read.html): the song, its sixty-four singers, every word's history, the tune and the twenty sound laws
+- [The story](${RAW}README.md): the same in Markdown, with the tune in ABC notation
+- [The singers](${RAW}SINGERS.md): the song each time it changed
+- [The words](${RAW}WORDS.md): where every word has been, and the whole word list
+
+## To listen to
+
+- [The page that sings](${SITE}): needs a browser with JavaScript
+- [The code](${CODE}): public domain (CC0)
 `);
