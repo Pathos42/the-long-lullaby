@@ -7,7 +7,9 @@
 - `src/voice.js`: the voice, string, air and room, as plain arrays of sound
 - `src/scene.js`: the picture through the door for any year
 - `src/main.js`, `src/page.html`: the page
-- `node build.js` writes `index.html`. `node text.js` writes `README.md`, `SINGERS.md` and `WORDS.md`.
+- `src/read.html`: the frame round the page to read
+- `src/share.js`: the address of the site, and what a shared link shows
+- `node build.js` writes `index.html`. `node text.js` writes `README.md`, `SINGERS.md`, `WORDS.md`, `read.html`, `sitemap.xml` and `llms.txt`. `node preview.js` draws the picture for shared links.
 
 Tests: `node test/engine.test.js`, `node test/audio.test.js`, and `node test/page.test.js` with jsdom on NODE_PATH.
 
